@@ -227,3 +227,11 @@ Full citations are in [REFERENCES.md](REFERENCES.md). Data and tools:
 [ForecastBench](https://www.forecastbench.org/),
 [its datasets](https://github.com/forecastingresearch/forecastbench-datasets),
 [AskNews Python SDK](https://github.com/emergentmethods/asknews-python-sdk).
+
+## License
+
+The code and docs are under the [MIT License](LICENSE). Everything in
+`data/` is under [CC BY-SA 4.0](data/LICENSE), because it holds or builds on
+ForecastBench's question sets, which the Forecasting Research Institute
+shares under that license. [data/LICENSE](data/LICENSE) says which files
+come from ForecastBench.
