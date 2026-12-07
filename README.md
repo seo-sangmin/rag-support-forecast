@@ -11,12 +11,12 @@ when and why retrieved evidence helps. On binary questions from
 | sub-question | asks |
 | --- | --- |
 | **SQ1 Prediction** | How strongly is each measure associated with the realized Brier and log-loss improvement? |
-| **SQ2 Warrant** | Within one source, are shifts with higher measure values better justified: (A) does q beat p, and (B) was the move the right size? |
+| **SQ2 Right size** | Within one source, for shifts grouped by measure value: (A) does q beat p, and (B) were the moves the right size? |
 | **SQ3 Decision** | On a source it has never seen, does "keep p in the measure groups where q did worse on the other sources" beat always using q? |
 
 **Key terms.** Let Δ = q − p and let y be the outcome (1 or 0). For one
-question, λᵢ = (y − p)/Δ is how justified the move was: 1 = right size,
-0 = unsupported, < 0 = wrong way. For a group of moves, λ̂ (Brier) and c\*
+question, λᵢ = (y − p)/Δ is how much of the move held up: 1 = all of it,
+0 = none, < 0 = the wrong way. For a group of moves, λ̂ (Brier) and c\*
 (log loss) are the one scale that, applied to all its moves, would have
 scored best: 1 = right size, < 1 = too large, > 1 = too small.
 
@@ -28,7 +28,8 @@ justified. SQ2 and SQ3 take the size out.
 ## Hypothesis (draft)
 
 **H: in each measure's top half, moves are better justified than in its low
-half.** For each measure, the questions whose forecast moved are ranked within
+half, judged by how much of each move held up.**
+For each measure, the questions whose forecast moved are ranked within
 their source and cut into 4 groups. The top half pools groups 3 and 4, the low
 half groups 1 and 2. H passes for a measure only if both gaps are above 0:
 

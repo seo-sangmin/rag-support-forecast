@@ -82,7 +82,7 @@ exploration run does not change it.
 The choice was not blind. It was made after seeing the pilot, where λ̂ and
 c\* drop between groups 2 and 3 for five measures while groups 3 and 4 look
 alike (|KO| drops between groups 3 and 4 instead). See the
-[SQ2 table](#sq2-warrant-by-group).
+[SQ2 table](#sq2-right-size-by-group).
 
 ### Testing six measures
 
@@ -358,7 +358,7 @@ As a sensitivity check, the mean Brier improvement was +0.0222 across all
 - The uncertainty reductions (UR_B, UR_L) are positive on both, almost
   entirely through questions that resolved NO.
 
-### SQ2: warrant by group
+### SQ2: right size by group
 
 Each measure's 4 within source groups (1 = lowest, 4 = top). *achieved* is
 the mean improvement, and *share* is defined under [Step 8](#step-8-sq2).
@@ -553,7 +553,7 @@ Top halves (point estimates, since the JSON gives intervals only for the gaps):
 ### SQ2 on the exploration
 
 Each measure's 4 within source groups (1 = lowest, 4 = top), as in the
-[pilot table](#sq2-warrant-by-group).
+[pilot table](#sq2-right-size-by-group).
 
 **Haiku 4.5**
 
