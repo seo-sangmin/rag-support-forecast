@@ -82,7 +82,7 @@ exploration run does not change it.
 The choice was not blind. It was made after seeing the pilot, where λ̂ and
 c\* drop between groups 2 and 3 for five measures while groups 3 and 4 look
 alike (|KO| drops between groups 3 and 4 instead). See the
-[SQ2 table](#sq2-warrant-by-group).
+[SQ2 table](#sq2-right-size-by-group).
 
 ### Testing six measures
 
@@ -198,8 +198,8 @@ Everything else is reported as an estimate with its 95% interval:
   the right size overall?).
 - **SQ2 for each group:** *achieved*, λ̂ and c\* (does q beat p, and was the
   move the right size?).
-- **SQ1 correlations**, because they mix move size with how justified the
-  move was (see the README's key terms).
+- **SQ1 correlations**, because they mix move size with how much of the
+  move held up (see the README's key terms).
 - **SQ3 D**, because even the best rule's gain is too small to detect:
   1. The best single set of "keep p" marks, chosen knowing the outcomes,
      would gain only 0.003 to 0.013 Brier per moved question on the pilot
@@ -358,7 +358,7 @@ As a sensitivity check, the mean Brier improvement was +0.0222 across all
 - The uncertainty reductions (UR_B, UR_L) are positive on both, almost
   entirely through questions that resolved NO.
 
-### SQ2: warrant by group
+### SQ2: right size by group
 
 Each measure's 4 within source groups (1 = lowest, 4 = top). *achieved* is
 the mean improvement, and *share* is defined under [Step 8](#step-8-sq2).
@@ -553,7 +553,7 @@ Top halves (point estimates, since the JSON gives intervals only for the gaps):
 ### SQ2 on the exploration
 
 Each measure's 4 within source groups (1 = lowest, 4 = top), as in the
-[pilot table](#sq2-warrant-by-group).
+[pilot table](#sq2-right-size-by-group).
 
 **Haiku 4.5**
 
