@@ -198,8 +198,8 @@ Everything else is reported as an estimate with its 95% interval:
   the right size overall?).
 - **SQ2 for each group:** *achieved*, λ̂ and c\* (does q beat p, and was the
   move the right size?).
-- **SQ1 correlations**, because they mix move size with how justified the
-  move was (see the README's key terms).
+- **SQ1 correlations**, because they mix move size with how much of the
+  move held up (see the README's key terms).
 - **SQ3 D**, because even the best rule's gain is too small to detect:
   1. The best single set of "keep p" marks, chosen knowing the outcomes,
      would gain only 0.003 to 0.013 Brier per moved question on the pilot
