@@ -15,8 +15,9 @@ when and why retrieved evidence helps. On binary questions from
 | **SQ3 Decision** | On a source it has never seen, does "keep p in the measure groups where q did worse on the other sources" beat always using q? |
 
 **Key terms.** Let Δ = q − p and let y be the outcome (1 or 0). For one
-question, λᵢ = (y − p)/Δ is how much of the move held up: 1 = all of it,
-0 = none, < 0 = the wrong way. For a group of moves, λ̂ (Brier) and c\*
+question, λᵢ = (y − p)/Δ is how much of the move held up. Since y is 1 or 0,
+it is 1 or more if the move pointed the way things went and below 0 if not.
+For a group of moves, λ̂ (Brier) and c\*
 (log loss) are the one scale that, applied to all its moves, would have
 scored best: 1 = right size, < 1 = too large, > 1 = too small.
 
