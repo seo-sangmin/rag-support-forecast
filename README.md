@@ -237,3 +237,9 @@ The code and docs are under the [MIT License](LICENSE). Everything in
 ForecastBench's question sets, which the Forecasting Research Institute
 shares under that license. [data/LICENSE](data/LICENSE) says which files
 come from ForecastBench.
+
+## Acknowledgments
+
+This work was supported by a Cosmos × FIRE Grant (AI × Truth-Seeking round)
+from the Cosmos Institute and the Foundation for Individual Rights and
+Expression.
