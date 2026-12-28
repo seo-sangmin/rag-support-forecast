@@ -124,106 +124,87 @@ alike (|KO| drops between groups 3 and 4 instead). See the
 
 - **No correction.** H is tested once for each of the six measures, and each
   result answers its own question: does this measure tell justified updates
-  apart? So every conclusion is about one measure, and each has at most about a
-  2.5% chance of a lucky pass (passing although one of the measure's true gaps
-  is 0 or below).
+  apart? So every conclusion is about one measure. In simulated tests whose two
+  halves have the same λ, H passes by luck for any one measure at most 1.8% of
+  the time (see [Power and test size](#power-and-test-size)).
 - **The cost.** Across the six, the chance that at least one passes by luck is
-  about 8 to 12% on the pilot (computed for the
-  [earlier form](#earlier-form-of-h)). That is below the 14% that six independent
-  checks would give, because some measures' gaps move together (for example
-  Δ² and KL).
+  at most 4.2% in the same simulations. That is below the 14% that six
+  independent checks at 2.5% would give, because H needs both scores to pass and
+  because some measures' gaps move together (for example Δ² and KL).
 - **Not a ranking.** No test compares the measures with each other (for
   example, whether |Z| picks better moves than plain move size Δ²). So one
   measure passing and another failing does not show that the first is better.
 
-### Power and test dates
+### Power and test size
 
-These numbers are for the [earlier form of H](#earlier-form-of-h), which
-compared λ̂ and c\*.
+*Power* is the chance that H passes when the top half's moves really are
+better justified. `scripts/h_power.py` estimates it with simulated tests.
 
-**The gap that matters is 1.0**, for both the λ̂ gap and the c\* gap. It was
-fixed after the pilot and before the exploration run, so no exploration
-outcome can shape it. What it means:
+**The case that matters.** The top half's moves are the right size (λ = 1, a
+share of 100%). The low half's moves carry no information (λ = 0, a share of
+0%), since keeping none of them would score best. This case was fixed after
+the pilot and before the exploration run, so no exploration outcome shaped it.
 
-1. A half's Brier improvement is ΣΔ² × (2λ̂ − 1) (see
-   [Why H has this form](#why-h-has-this-form)). So each unit of movement
-   earns 2λ̂ − 1.
-2. Suppose the top half's moves are the right size: λ̂ = 1, which earns +1
-   per unit.
-3. A gap of 1.0 then puts the low half at λ̂ = 0. Its moves carry no
-   information, since keeping none of them would score best. Taking them
-   still loses 1 per unit, because the Brier score punishes a step away from
-   the outcome more than it rewards an equal step toward it.
-4. So a measure with this gap separates informative moves from moves that
-   carry no information. A c\* gap of 1.0 means about the same under log
-   loss.
+**How a test is simulated:**
 
-With the top half at λ̂ = 1, a gap g puts the low half at λ̂ = 1 − g, which
-earns 2λ̂ − 1 = 1 − 2g per unit. So the gaps in the table below mean:
+1. Take the forecasts p and q of one exploration run, and copy its 297
+   questions until the test has the wanted size. Each copy has its own events.
+2. Give the moves in the top half one true λ and those in the low half
+   another. The chance that y = 1 is then p + λ(q − p): p itself at λ = 0, and
+   q at λ = 1.
+3. Draw every outcome from its chance. The outcomes of one dataset family are
+   assumed to be correlated at 0.3.
+4. Check H as on real data: resample the families, rebuild the groups, and see
+   whether both share gaps pass.
+5. Repeat this for 2,000 tests. The power is the percent of them in which H
+   passes.
 
-- **0.25:** low half λ̂ = 0.75. Its moves still help, earning +0.5 per unit.
-- **0.5:** λ̂ = 0.5. They break even (0).
-- **0.75:** λ̂ = 0.25. They hurt a little (−0.5).
-- **1.0:** λ̂ = 0. They carry no information (−1).
-- **1.5:** λ̂ = −0.5. They point the wrong way (−2).
+**Power in the case that matters (%):**
 
-Gaps below 1.0 would matter too. But no realistic number of test dates could
-detect a gap of 0.5 (see the table below). A gap of 1.0 is about the
-smallest gap with a plain meaning that a realistic number of test dates can
-detect.
+| questions | model | Δ² | KL | UR_B | UR_L | \|Z\| | \|KO\| |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 891 | Haiku 4.5 | 84.2 | 80.3 | 99.7 | 99.7 | 95.8 | 93.1 |
+| 891 | Opus 4.5 | 57.2 | 58.0 | 97.7 | 96.8 | 92.0 | 82.8 |
+| 1,782 | Haiku 4.5 | 99.2 | 98.9 | 100.0 | 100.0 | 100.0 | 100.0 |
+| 1,782 | Opus 4.5 | 94.0 | 93.2 | 100.0 | 100.0 | 100.0 | 99.5 |
+| 2,970 | Haiku 4.5 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| 2,970 | Opus 4.5 | 99.8 | 99.6 | 100.0 | 100.0 | 100.0 | 100.0 |
 
-**Test dates needed.** `scripts/h_power.py` computes them in these steps:
+- With Haiku's forecasts, about 900 questions give every measure at least 80%.
+- With Opus's, Δ² and KL reach only 57% and 58% there. About 1,800 questions
+  give every measure at least 93%.
 
-1. On the pilot, the λ̂ gaps are +1.21 to +2.43 and the c\* gaps +0.96 to
-   +1.80. But every λ̂ gap's 95% interval includes 0, so H passes for no
-   measure on the pilot. These gaps are likely too big to plan with, because
-   the pilot shaped H.
-2. More questions give narrower intervals. A standard error shrinks in
-   proportion to 1/√(number of questions), so the pilot's family bootstrap
-   standard errors are scaled from its 100 questions to about 380 questions
-   per test date.
-3. For c\*, the standard error is taken from the middle half of the bootstrap
-   values. The few resamples where a half's c\* reaches the ±50 cap (about 3%
-   at most) would inflate the usual one.
-4. *Power* is the chance that a check passes when the true gap has a given
-   size. With a normal approximation, a gap's check passes when the estimated
-   gap is more than 1.96 standard errors above 0. A true gap of 2.8 standard
-   errors clears that bar 80% of the time, so its power is 80%.
-5. H passes only when both of its gaps pass. The two gaps rise and fall
-   together across resamples (correlation 0.73 to 0.98), so H's power is the
-   chance that both checks pass under that correlation.
-6. The table gives the fewest test dates for 80% power, if both true gaps
-   equal the gap in the first column.
+**Percent of tests in which H passes in other cases, at 2,970 questions** (true
+λ of each half, with its Brier share):
 
-| gap | Δ² | KL | UR_B | UR_L | \|Z\| | \|KO\| |
-| --- | --- | --- | --- | --- | --- | --- |
-| 0.25 | 70 | 57 | 42 | 42 | 190 | 91 |
-| 0.5 | 18 | 15 | 11 | 11 | 48 | 23 |
-| 0.75 | 8 | 7 | 5 | 5 | 22 | 11 |
-| **1.0** | **5** | **4** | **3** | **3** | **12** | **6** |
-| 1.5 | 2 | 2 | 2 | 2 | 6 | 3 |
+| top half | low half | model | Δ² | KL | UR_B | UR_L | \|Z\| | \|KO\| |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.8 (94%) | 0 (0%) | Haiku 4.5 | 99.5 | 99.5 | 98.6 | 98.5 | 100.0 | 100.0 |
+| 0.8 (94%) | 0 (0%) | Opus 4.5 | 96.4 | 95.5 | 87.2 | 84.5 | 99.5 | 99.4 |
+| 0.6 (56%) | 0 (0%) | Haiku 4.5 | 57.2 | 54.8 | 7.0 | 6.7 | 55.6 | 57.8 |
+| 0.6 (56%) | 0 (0%) | Opus 4.5 | 32.1 | 27.6 | 6.2 | 5.2 | 21.2 | 28.3 |
+| 1 (100%) | 0.5 (0%) | Haiku 4.5 | 75.5 | 79.0 | 98.2 | 98.2 | 87.8 | 88.5 |
+| 1 (100%) | 0.5 (0%) | Opus 4.5 | 61.9 | 59.2 | 99.6 | 99.5 | 82.3 | 79.0 |
 
-- At the gap of 1.0, five measures need 3 to 6 test dates. |Z| needs 12,
-  because its c\* gap is the noisiest.
-- Two test dates reach 80% power only at a gap of 1.5, and not even there for
-  |Z| and |KO|.
-- Besides the pilot's date and one exploration date, about 24 ForecastBench
-  dates have resolved questions so far. But dates two weeks apart share 40 to
-  70 market questions, so counts far above 10 are not realistic, even before
-  cost.
-- The table treats every question as independent, so each test date in it
-  stands for 380 questions. A date that uses all its usable questions adds
-  less than that. Its dataset questions share one event per family (up to
-  about 50 per family, against about 13 in the pilot), and the market
-  questions it repeats from nearby dates add almost nothing new. So for such
-  dates the table is optimistic. A test spread over more dates, with each
-  market question used once, comes closer to the assumption.
+- **Weak top halves are often missed.** With λ = 0.6 in the top half, H passes
+  in only 5 to 58% of the tests. Moves stop helping at about λ = ½ (a little
+  higher for UR_B and UR_L under log loss). So in many resamples such a half
+  has a share of 0% and is not ahead. On the exploration, the top halves had a
+  λ̂ of 0.55 to 0.72 ([table](#all-moves-pooled-and-the-top-halves)).
+- **A low half that breaks even is harder to beat.** At λ = ½ its true Brier
+  share is 0% too, but luck often lifts the estimate above 0%.
+- **Lucky passes are rare.** With the same λ in both halves (1, 0.8 or 0.6), H
+  passes for any one measure in at most 1.8% of the tests, and for at least
+  one of the six in at most 4.2%, at all three sizes.
+- **Assumptions.** The tables describe a test whose questions look like the
+  exploration's. The correlation of 0.3 matters little: with 0 or 0.6 instead,
+  no number at 1,782 questions changes by more than 4 points, because dataset
+  questions hold only about a tenth of the movement (ΣΔ²).
 
-**Not fixed yet: the number of test dates.** The pilot's spread rests on only
-5 shared events (see [Limits](#limits)), and the exploration run gives a
-better one. Before the preregistration, the script is rerun on the
-exploration data, and the preregistration then fixes the number of test
-dates for the gap of 1.0:
+**Not fixed yet: the test size.** The preregistration fixes it as a number of
+test dates (see the
+[planned test](data/exploration/README.md#what-it-decides-before-the-preregistration)).
+To make these tables for a run:
 
 ```bash
 python scripts/h_power.py data/results/run_<timestamp>.csv  # about 1 min

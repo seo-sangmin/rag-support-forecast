@@ -2,7 +2,7 @@
 
 The exploration run comes before the preregistration (see the README's
 [Stages](../../README.md#stages)). It rechecks the pilot's patterns on new
-questions and measures the spread that the power calculation needs. Its
+questions and gives the forecasts that the power simulation copies. Its
 outcomes are looked at, so none of its questions can be part of the test.
 
 ## Setup
@@ -127,8 +127,8 @@ smallest round cutoff that catches all 4 settled markets.
 
 - Dataset questions per source in the test, 15 or 20, from the family
   correlation and the spread, not from whether H passes here.
-- The power for each model, by rerunning `scripts/h_power.py` once it counts
-  test questions instead of whole dates.
+- The test size, from the power of each model
+  ([DETAILS.md](../../DETAILS.md#power-and-test-size)).
 - Which of the two values of H (see the previous section) decides whether H
   passes.
 - How to treat linked markets. Kalshi often lists several contracts that one

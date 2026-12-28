@@ -119,8 +119,8 @@ keys (step 6).
 - Lakens, D. (2022). Sample size justification. *Collabra: Psychology*,
   8(1), 33267. <https://doi.org/10.1525/collabra.33267>. Ways to justify a
   sample size, such as a power analysis for the smallest effect that
-  matters. Behind the gap that matters (1.0) and the test dates table in
-  [DETAILS.md](DETAILS.md#power-and-test-dates).
+  matters. Behind the case that matters and the power tables in
+  [DETAILS.md](DETAILS.md#power-and-test-size).
 - Nosek, B. A., Ebersole, C. R., DeHaven, A. C., & Mellor, D. T. (2018). The
   preregistration revolution. *Proceedings of the National Academy of
   Sciences*, 115(11), 2600–2606. <https://doi.org/10.1073/pnas.1708274114>.
