@@ -14,9 +14,11 @@ import pandas as pd  # noqa: E402
 from rag_forecast.metrics import (  # noqa: E402
     best_log_scale,
     bootstrap_ci,
+    brier_share,
     lambda_hat,
     leave_one_source_out,
     log_loss,
+    log_share,
     pearson,
     shift_measures,
     spearman,
@@ -51,6 +53,10 @@ def log_gain(p, q, y):
 
 def c_star(p, q, y):
     return best_log_scale(p, q, y, LOG_LOSS_EPS, C_STAR_CAP)[0]
+
+
+def log_loss_share(p, q, y):
+    return log_share(p, q, y, LOG_LOSS_EPS, C_STAR_CAP)
 
 
 def at_cap(c):
@@ -183,7 +189,7 @@ def main() -> None:
         for g in range(1, GROUPS + 1):
             r = groups == g
             lam, b_gain = lambda_hat(p[r], q[r], y[r]), brier_gain(p[r], q[r], y[r])
-            c, l_avail = best_log_scale(p[r], q[r], y[r], LOG_LOSS_EPS, C_STAR_CAP)
+            c = c_star(p[r], q[r], y[r])
             c_ci = bootstrap_ci(cols, in_group(c_star, g), **moved_ci)
             l_gain = log_gain(p[r], q[r], y[r])
             warrant[m_name][g] = {
@@ -194,7 +200,7 @@ def main() -> None:
                     "achieved_ci": list(bootstrap_ci(cols, in_group(brier_gain, g), **moved_ci)),
                     "lambda_hat": lam,
                     "lambda_hat_ci": list(bootstrap_ci(cols, in_group(lambda_hat, g), **moved_ci)),
-                    "share": (2 * lam - 1) / lam**2 if b_gain > 0 else None,
+                    "share": brier_share(p[r], q[r], y[r]),
                 },
                 "log_loss": {
                     "achieved": l_gain,
@@ -203,7 +209,7 @@ def main() -> None:
                     "c_star_ci": list(c_ci),
                     "c_star_capped": at_cap(c),
                     "c_star_ci_capped": [at_cap(v) for v in c_ci],
-                    "share": l_gain / l_avail if l_gain > 0 else None,
+                    "share": log_loss_share(p[r], q[r], y[r]),
                 },
             }
 
@@ -218,8 +224,9 @@ def main() -> None:
         "c_star_ci_capped": [at_cap(v) for v in c_all_ci],
     }
 
-    # H: top half (groups 3 and 4 pooled) minus low half (groups 1 and 2 pooled), for λ̂ and c*.
+    # H: top half (groups 3 and 4 pooled) minus low half (groups 1 and 2 pooled), for the share under each score.
     # A gap passes if the low end of its 1 - 2α interval (its one direction bound) is above 0.
+    # "brier" and "log_loss" hold the gaps in λ̂ and c*, which H compared until 2026-12-28 and which no longer decide.
     hypothesis = {
         "top_half_groups": list(range(GROUPS // 2 + 1, GROUPS + 1)),
         "alpha_one_direction": H_ALPHA,
@@ -229,12 +236,17 @@ def main() -> None:
     for m_name, m in moved_measures.items():
         top = within_source_groups(m, src, GROUPS) > GROUPS // 2
         cell = {}
-        for score, fn in (("brier", lambda_hat), ("log_loss", c_star)):
+        for score, fn in (
+            ("brier_share", brier_share),
+            ("log_loss_share", log_loss_share),
+            ("brier", lambda_hat),
+            ("log_loss", c_star),
+        ):
             hi, lo = fn(p[top], q[top], y[top]), fn(p[~top], q[~top], y[~top])
             ci = bootstrap_ci([m, codes, p, q, y], half_gap(fn), **h_ci)
             cell[score] = {"top_half": hi, "low_half": lo, "gap": hi - lo, "gap_ci": list(ci), "passes": ci[0] > 0}
         cell["log_loss"]["capped"] = [at_cap(cell["log_loss"]["top_half"]), at_cap(cell["log_loss"]["low_half"])]
-        cell["passes"] = cell["brier"]["passes"] and cell["log_loss"]["passes"]
+        cell["passes"] = cell["brier_share"]["passes"] and cell["log_loss_share"]["passes"]
         hypothesis[m_name] = cell
 
     decision = {}

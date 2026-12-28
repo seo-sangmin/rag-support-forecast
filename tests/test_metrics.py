@@ -13,9 +13,11 @@ from rag_forecast.metrics import (
     best_log_scale,
     bootstrap_ci,
     brier,
+    brier_share,
     lambda_hat,
     leave_one_source_out,
     log_loss,
+    log_share,
     pearson,
     shift_measures,
     spearman,
@@ -210,6 +212,15 @@ def test_best_log_scale_stops_at_cap_when_every_move_was_right() -> None:
     # Both moves point toward their outcome, so stronger moves always help: c* is infinite.
     c, _ = best_log_scale([0.4, 0.5], [0.9, 0.3], [1.0, 0.0], cap=50.0)
     assert c > 50.0 - 1e-3
+
+
+def test_shares() -> None:
+    # Ten questions at 30%, 7 happen: a move to 50% stops halfway, a move to 70% is the right size, a move to 20% hurts.
+    p, y = np.full(10, 0.3), np.array([1.0] * 7 + [0.0] * 3)
+    assert brier_share(p, np.full(10, 0.5), y) == pytest.approx(0.75)
+    for share in (brier_share, log_share):
+        assert share(p, np.full(10, 0.7), y) == pytest.approx(1.0)
+        assert share(p, np.full(10, 0.2), y) == 0.0
 
 
 def test_within_source_groups_split_each_source() -> None:

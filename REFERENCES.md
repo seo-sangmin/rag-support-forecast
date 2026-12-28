@@ -78,8 +78,8 @@ keys (step 6).
 - Augenblick, N., Lazarus, E., & Thaler, M. (2025). Overinference from weak
   signals and underinference from strong signals. *Quarterly Journal of
   Economics*, 140(1), 335–401. <https://doi.org/10.1093/qje/qjae032>. People
-  overinfer from weak signals and underinfer from strong ones. H's Δ² gap
-  asks the same of an LLM's small and large moves (Method step 9).
+  overinfer from weak signals and underinfer from strong ones. SQ2's λ̂ for
+  each Δ² group asks the same of an LLM's small and large moves (Method step 8).
 
 ## Statistics and study design
 

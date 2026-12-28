@@ -2,7 +2,7 @@
 
 The [README](README.md) gives the question, the draft hypothesis H and a
 summary of the pilot and the exploration run. This file gives the detail
-behind them, in four parts:
+behind them, in five parts:
 
 1. [Hypothesis H](#hypothesis-h): what H tests, why it has this form, how the
    six measures are handled, power, and what is only estimated.
@@ -12,25 +12,39 @@ behind them, in four parts:
 4. [Exploration results](#exploration-results): the full tables for both
    models, H without the questions that may have been settled, all moves
    pooled, and notes on two odd answers.
+5. [Earlier form of H](#earlier-form-of-h): the λ̂ and c\* gaps that H compared
+   until 2026-12-28, why that changed, and their tables.
 
-Terms such as λᵢ, λ̂ and c\* are defined in the README's key terms.
+Terms such as λᵢ, λ̂, c\* and share are defined in the README's key terms.
 
 ## Hypothesis H
 
-H was drafted after the pilot and before the exploration run, and is not
-preregistered yet (see [Stages](README.md#stages)).
+H was drafted after the pilot and before the exploration run. After that run,
+on 2026-12-28, it changed from comparing λ̂ and c\* to comparing shares (see
+[Earlier form of H](#earlier-form-of-h)). It is not preregistered yet (see
+[Stages](README.md#stages)).
 
 ### What H tests
 
 **Halves.** For each measure, the moved questions are cut into 4 groups
 within each source ([Method](README.md#method) step 8). The *top half* is
-groups 3 and 4, and the *low half* is groups 1 and 2. Each half is pooled:
-λ̂ and c\* are computed over all its moves at once. So a half's λ̂ is the
-average of its two groups' λ̂, weighted by their ΣΔ².
+groups 3 and 4, and the *low half* is groups 1 and 2. Each half is pooled: its
+share is computed over all its moves at once.
 
-**Gaps and pass rule.** H takes two gaps, each the top half minus the low
-half: one for λ̂ (Brier) and one for c\* (log loss). Each gap is checked like
-this:
+**Shares.** A half's share is the improvement its moves brought, divided by
+the improvement they would have brought with every move scaled by λ̂ (Brier) or
+c\* (log loss). For Brier, λ̂ alone decides the share:
+
+| λ̂ | how large the moves were | share |
+| --- | --- | --- |
+| ½ or less | at least twice the right size, or the wrong way | 0% |
+| ⅔ | one and a half times the right size | 75% |
+| 1 | the right size | 100% |
+| 2 | half the right size | 75% |
+| 5 | a fifth of the right size | 36% |
+
+**Gaps and pass rule.** H takes two gaps, each the top half's share minus the
+low half's: one for Brier and one for log loss. Each gap is checked like this:
 
 1. The family bootstrap gives a 95% interval for the gap. Only 2.5% of the
    bootstrap gaps fall below the interval's low end.
@@ -39,10 +53,14 @@ this:
    for a positive result.
 3. H passes for a measure only when both of its gaps pass.
 
+A half whose moves did not help has a share of 0%. So when neither half's
+moves helped, neither half is ahead, and H can pass only if the top half's
+moves did help. This holds inside every bootstrap resample too.
+
 **Why the two scores need no correction.** Suppose one of the two true gaps
-is 0 or below. Then its check passes by luck at most 2.5% of the time. H
-needs that check to pass, so H also passes by luck at most 2.5% of the time.
-Asking for both scores never raises the chance of a lucky pass.
+is 0 or below. Then its check passes by luck at most about 2.5% of the time. H
+needs that check to pass, so H cannot pass by luck more often than that. Asking
+for both scores never raises the chance of a lucky pass.
 
 ### Why H has this form
 
@@ -50,7 +68,7 @@ Asking for both scores never raises the chance of a lucky pass.
 
 1. Suppose q were right on average: the chance that y = 1 equals q, whatever
    p and q are.
-2. Then every group would have λ = 1 and c\* = 1.
+2. Then every group would have λ = 1 and c\* = 1, so a share of 100%.
 3. So q would beat p in every group and overall, and every group's moves
    would be the right size.
 4. Yet both gaps would be 0, since the two halves would not differ.
@@ -61,23 +79,41 @@ justified moves from measures that do not. That is why H is the only
 hypothesis, and everything else is an
 [estimate](#estimates-without-a-pass-rule).
 
-**Why the gaps compare λ̂ and c\* themselves**, not their distance from 1.
+**Why the gaps compare shares**, not λ̂ and c\* themselves.
 
 1. λ̂ is the average of λᵢ weighted by Δ², since Δ(y − p) = Δ²·λᵢ.
 2. Each question's Brier improvement is 2Δ² × (λᵢ − ½) = Δ²·(2λᵢ − 1).
    Adding these over a group and using step 1 gives a total of
    ΣΔ² × (2λ̂ − 1).
-3. So for the same total move size ΣΔ², a higher λ̂ means more improvement.
-4. c\* plays the same role for log loss.
+3. With every move scaled by λ̂, the total would have been ΣΔ² × λ̂². No other
+   single scale does better.
+4. So a higher λ̂ means more improvement, but also that more was possible. The
+   share divides the first by the second, which gives (2λ̂ − 1)/λ̂². The size of
+   the moves (ΣΔ²) cancels out, and the share is highest at λ̂ = 1.
+5. For example, two groups both move from 30% to 50%. In the first, the event
+   happens 50% of the time, so λ̂ = 1. In the second it happens 90% of the time,
+   so λ̂ = 3. The second group improves more, but its moves were only a third of
+   the right size, so its share is 56%, against 100% for the first.
+6. c\* plays the same role for log loss, where the share has no such short
+   formula.
 
-Whether the moves were the right size (λ̂ and c\* near 1) is reported as an
-estimate.
+λ̂ and c\* themselves are still reported, as estimates.
+
+**Why a share is never below 0%.**
+
+1. When moves make the score worse, the improvement is negative. Divided by
+   the best possible one, it has no lower limit: it falls without end as λ̂
+   gets close to 0.
+2. So with negative shares, H could pass for a top half whose moves hurt, just
+   because the low half's moves hurt more.
+3. With 0%, all moves that did not help count as equally unjustified. The price
+   is that H cannot tell moves that hurt a little from moves that hurt a lot.
 
 **Why halves.** A measure tells justified updates apart if the updates it
 rates high are better justified than those it rates low. The median is the
 default line between high and low, so the halves split each source at its
-median. The split is the same for every measure and is fixed now, so the
-exploration run does not change it.
+median. The split is the same for every measure. It was fixed before the
+exploration run and has not changed since.
 
 The choice was not blind. It was made after seeing the pilot, where λ̂ and
 c\* drop between groups 2 and 3 for five measures while groups 3 and 4 look
@@ -88,11 +124,12 @@ alike (|KO| drops between groups 3 and 4 instead). See the
 
 - **No correction.** H is tested once for each of the six measures, and each
   result answers its own question: does this measure tell justified updates
-  apart? So every conclusion is about one measure, and each has at most a
-  2.5% chance of a lucky pass (passing although the measure's true gaps are 0
-  or below).
+  apart? So every conclusion is about one measure, and each has at most about a
+  2.5% chance of a lucky pass (passing although one of the measure's true gaps
+  is 0 or below).
 - **The cost.** Across the six, the chance that at least one passes by luck is
-  about 8 to 12% on the pilot. That is below the 14% that six independent
+  about 8 to 12% on the pilot (computed for the
+  [earlier form](#earlier-form-of-h)). That is below the 14% that six independent
   checks would give, because some measures' gaps move together (for example
   Δ² and KL).
 - **Not a ranking.** No test compares the measures with each other (for
@@ -100,6 +137,9 @@ alike (|KO| drops between groups 3 and 4 instead). See the
   measure passing and another failing does not show that the first is better.
 
 ### Power and test dates
+
+These numbers are for the [earlier form of H](#earlier-form-of-h), which
+compared λ̂ and c\*.
 
 **The gap that matters is 1.0**, for both the λ̂ gap and the c\* gap. It was
 fixed after the pilot and before the exploration run, so no exploration
@@ -257,9 +297,9 @@ the moves rather than test the measures.
      the ranking in use then picks the top 10 articles. It may favor
      articles that later turned out to matter.
 - **Why a leak matters for H.** Leaked news would mostly cause large moves
-  toward the outcome. For the size measures, such moves land in the top
-  half and never count as too large or the wrong way. So a leak could
-  produce the very pattern H tests.
+  almost all the way to the outcome. For the size measures, such moves land in
+  the top half, and each is close to the right size (λᵢ just above 1). So a
+  leak could produce the very pattern H tests.
 - **Lookback:** 60 days before `freeze_datetime`, for recent reporting
   without flooding the LLM with stale context.
 
@@ -300,8 +340,8 @@ bootstrap uses seed 0.
   The other end works the same way (< −50: every move pointed away).
 - **share** = *achieved* ÷ the gain at the best scale, that is, the gain the
   group would have had with every move scaled by λ̂ (Brier) or c\* (log loss).
-  For Brier this works out to (2λ̂ − 1)/λ̂², which is 100% at λ̂ = 1. It is
-  shown only when achieved > 0, since otherwise it is negative or undefined.
+  For Brier this works out to (2λ̂ − 1)/λ̂², which is 100% at λ̂ = 1. It is 0%
+  when the moves did not help (achieved ≤ 0).
 - **Per source.** λ̂ and c\* are also given per source, without a CI. A
   dataset source on one date is a single family, so every resample that
   includes it gives the same value.
@@ -311,13 +351,11 @@ bootstrap uses seed 0.
 
 ### Step 9: H
 
-- **Output.** `analyze_results.py` reports H under `hypothesis` in the
-  summary JSON: each half's λ̂ and c\*, both gaps, and each gap's 95%
-  interval, whose low end is the one direction check.
-- **The c\* cap in H.** For |Z|, the low half's c\* sits at the −50 cap in
-  about 3% of resamples. In those resamples the gap is the top half's c\*
-  plus 50, the largest gaps of all. They make up more than the top 2.5%, so
-  the interval's top end (+50.67) is one of them, and it is shown as > +50.
+**Output.** `analyze_results.py` reports H under `hypothesis` in the summary
+JSON. For each measure, `brier_share` and `log_loss_share` hold each half's
+share, the gap and its 95% interval, whose low end is the one direction check.
+`brier` and `log_loss` hold the same for λ̂ and c\*, which H compared in its
+[earlier form](#earlier-form-of-h). They no longer decide whether H passes.
 
 ### Step 10: SQ3
 
@@ -365,29 +403,29 @@ the mean improvement, and *share* is defined under [Step 8](#step-8-sq2).
 
 | measure | group | n | Brier achieved | λ̂ | log-loss achieved | c\* | share (Brier / log) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Δ² | 1 | 20 | −0.002 [−0.015, +0.005] | −1.02 [−8.91, +5.14] | −0.017 [−0.046, +0.007] | −2.00 [< −50, +1.24] | — / — |
-| Δ² | 2 | 19 | −0.010 [−0.027, +0.037] | −0.98 [−3.40, +2.08] | −0.039 [−0.078, +0.094] | −0.07 [−9.89, +1.42] | — / — |
+| Δ² | 1 | 20 | −0.002 [−0.015, +0.005] | −1.02 [−8.91, +5.14] | −0.017 [−0.046, +0.007] | −2.00 [< −50, +1.24] | 0% / 0% |
+| Δ² | 2 | 19 | −0.010 [−0.027, +0.037] | −0.98 [−3.40, +2.08] | −0.039 [−0.078, +0.094] | −0.07 [−9.89, +1.42] | 0% / 0% |
 | Δ² | 3 | 19 | +0.005 [−0.040, +0.137] | +0.70 [−0.98, +2.31] | +0.028 [−0.086, +0.345] | +0.82 [−0.54, +2.58] | 81% / 96% |
 | Δ² | 4 | 23 | +0.102 [−0.016, +0.255] | +0.85 [+0.41, +1.14] | +0.283 [−0.002, +0.635] | +0.81 [+0.46, +1.47] | 97% / 97% |
-| KL | 1 | 15 | −0.002 [−0.023, +0.009] | −0.99 [−9.51, +8.90] | −0.012 [−0.062, +0.014] | −1.53 [< −50, +2.38] | — / — |
-| KL | 2 | 23 | −0.021 [−0.046, +0.019] | −1.61 [−3.47, +1.19] | −0.059 [−0.110, +0.048] | −0.25 [−10.84, +0.96] | — / — |
+| KL | 1 | 15 | −0.002 [−0.023, +0.009] | −0.99 [−9.51, +8.90] | −0.012 [−0.062, +0.014] | −1.53 [< −50, +2.38] | 0% / 0% |
+| KL | 2 | 23 | −0.021 [−0.046, +0.019] | −1.61 [−3.47, +1.19] | −0.059 [−0.110, +0.048] | −0.25 [−10.84, +0.96] | 0% / 0% |
 | KL | 3 | 20 | +0.012 [−0.045, +0.135] | +1.05 [−1.36, +2.38] | +0.031 [−0.106, +0.333] | +0.86 [−1.18, +2.69] | 100% / 97% |
 | KL | 4 | 23 | +0.109 [−0.001, +0.272] | +0.87 [+0.50, +1.17] | +0.298 [+0.036, +0.685] | +0.84 [+0.53, +1.64] | 98% / 98% |
-| UR_B | 1 | 17 | −0.033 [−0.095, +0.056] | −0.36 [−1.28, +2.38] | −0.083 [−0.223, +0.148] | −0.49 [< −50, +1.63] | — / — |
-| UR_B | 2 | 22 | −0.015 [−0.063, +0.077] | −0.48 [−2.21, +1.91] | −0.046 [−0.148, +0.182] | −0.89 [−7.88, +1.35] | — / — |
+| UR_B | 1 | 17 | −0.033 [−0.095, +0.056] | −0.36 [−1.28, +2.38] | −0.083 [−0.223, +0.148] | −0.49 [< −50, +1.63] | 0% / 0% |
+| UR_B | 2 | 22 | −0.015 [−0.063, +0.077] | −0.48 [−2.21, +1.91] | −0.046 [−0.148, +0.182] | −0.89 [−7.88, +1.35] | 0% / 0% |
 | UR_B | 3 | 17 | +0.058 [−0.037, +0.220] | +1.04 [−3.68, +1.75] | +0.131 [−0.085, +0.520] | +1.00 [−10.23, +2.62] | 100% / 100% |
 | UR_B | 4 | 25 | +0.085 [−0.000, +0.217] | +0.96 [+0.49, +1.16] | +0.245 [+0.034, +0.566] | +1.01 [+0.54, +1.97] | 100% / 100% |
-| UR_L | 1 | 16 | +0.006 [−0.062, +0.072] | +0.89 [−1.58, +3.13] | −0.005 [−0.157, +0.185] | +0.45 [< −50, +1.81] | 98% / — |
-| UR_L | 2 | 22 | −0.047 [−0.102, +0.062] | −0.93 [−1.76, +1.18] | −0.112 [−0.230, +0.153] | −3.07 [−9.98, +1.17] | — / — |
+| UR_L | 1 | 16 | +0.006 [−0.062, +0.072] | +0.89 [−1.58, +3.13] | −0.005 [−0.157, +0.185] | +0.45 [< −50, +1.81] | 98% / 0% |
+| UR_L | 2 | 22 | −0.047 [−0.102, +0.062] | −0.93 [−1.76, +1.18] | −0.112 [−0.230, +0.153] | −3.07 [−9.98, +1.17] | 0% / 0% |
 | UR_L | 3 | 18 | +0.058 [−0.029, +0.217] | +1.07 [−2.75, +1.72] | +0.133 [−0.069, +0.513] | +1.06 [−4.90, +2.68] | 100% / 100% |
 | UR_L | 4 | 25 | +0.084 [−0.000, +0.209] | +0.96 [+0.50, +1.14] | +0.243 [+0.033, +0.549] | +1.01 [+0.53, +1.97] | 100% / 100% |
-| \|Z\| | 1 | 18 | −0.005 [−0.022, +0.014] | −1.69 [−7.34, +3.97] | −0.025 [−0.068, +0.028] | −4.88 [< −50, +1.39] | — / — |
-| \|Z\| | 2 | 20 | −0.009 [−0.069, +0.059] | −0.17 [−3.04, +2.63] | −0.031 [−0.159, +0.146] | −0.20 [< −50, +1.71] | — / — |
+| \|Z\| | 1 | 18 | −0.005 [−0.022, +0.014] | −1.69 [−7.34, +3.97] | −0.025 [−0.068, +0.028] | −4.88 [< −50, +1.39] | 0% / 0% |
+| \|Z\| | 2 | 20 | −0.009 [−0.069, +0.059] | −0.17 [−3.04, +2.63] | −0.031 [−0.159, +0.146] | −0.20 [< −50, +1.71] | 0% / 0% |
 | \|Z\| | 3 | 19 | +0.012 [−0.064, +0.187] | +0.71 [−1.11, +1.76] | +0.019 [−0.142, +0.434] | +0.65 [−2.06, +2.64] | 84% / 71% |
 | \|Z\| | 4 | 24 | +0.094 [−0.006, +0.220] | +0.87 [+0.43, +1.11] | +0.277 [+0.026, +0.569] | +0.85 [+0.49, +1.58] | 98% / 99% |
-| \|KO\| | 1 | 17 | −0.012 [−0.038, +0.004] | −1.27 [−6.02, +1.41] | −0.032 [−0.090, +0.006] | −1.50 [< −50, +0.82] | — / — |
-| \|KO\| | 2 | 19 | −0.013 [−0.061, +0.065] | −0.14 [−3.19, +2.34] | −0.026 [−0.143, +0.168] | +0.02 [−14.22, +2.15] | — / — |
-| \|KO\| | 3 | 21 | −0.022 [−0.065, +0.164] | −0.00 [−0.97, +1.97] | −0.057 [−0.149, +0.391] | −0.01 [−1.96, +2.25] | — / — |
+| \|KO\| | 1 | 17 | −0.012 [−0.038, +0.004] | −1.27 [−6.02, +1.41] | −0.032 [−0.090, +0.006] | −1.50 [< −50, +0.82] | 0% / 0% |
+| \|KO\| | 2 | 19 | −0.013 [−0.061, +0.065] | −0.14 [−3.19, +2.34] | −0.026 [−0.143, +0.168] | +0.02 [−14.22, +2.15] | 0% / 0% |
+| \|KO\| | 3 | 21 | −0.022 [−0.065, +0.164] | −0.00 [−0.97, +1.97] | −0.057 [−0.149, +0.391] | −0.01 [−1.96, +2.25] | 0% / 0% |
 | \|KO\| | 4 | 24 | +0.131 [+0.008, +0.241] | +1.02 [+0.57, +1.17] | +0.340 [+0.042, +0.608] | +1.05 [+0.53, +1.59] | 100% / 100% |
 
 - **Top groups (4).** Every measure's top group was about the right size
@@ -469,19 +507,19 @@ on all questions. Cells are estimate [95% CI].
 The second value of H leaves out 74 questions: every ACLED question, and
 every market priced 0.05 or less or 0.95 or more at the freeze (see
 [Answers already public at the freeze](data/exploration/README.md#answers-already-public-at-the-freeze)).
-That leaves 223 questions, of which Haiku moved 193 and Opus 165.
+That leaves 223 questions, of which Haiku moved 193 and Opus 165. Cells give
+the top half's share vs the low half's in %, then the gap in points [95% CI].
 
-| measure | Haiku λ̂ gap | Haiku c\* gap | Opus λ̂ gap | Opus c\* gap |
+| measure | Haiku, Brier | Haiku, log loss | Opus, Brier | Opus, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | −0.30 [−1.45, +0.64] | −0.12 [−1.33, +0.66] | −0.72 [−2.43, +0.31] | −0.54 [−2.13, +0.47] |
-| KL | −0.73 [−1.74, +0.38] | −0.56 [−1.83, +0.45] | −0.95 [−2.36, +0.44] | −0.77 [−2.28, +0.58] |
-| UR_B | +0.13 [−0.45, +0.77] | −0.46 [−0.90, +0.52] | −0.31 [−1.05, +0.61] | −0.49 [−1.05, +0.46] |
-| UR_L | +0.20 [−0.44, +0.79] | −0.43 [−0.90, +0.54] | −0.31 [−1.05, +0.60] | −0.49 [−1.05, +0.46] |
-| \|Z\| | −0.36 [−1.30, +0.85] | −0.07 [−0.97, +1.00] | −0.45 [−1.69, +0.55] | −0.39 [−1.36, +0.43] |
-| \|KO\| | +0.12 [−1.27, +0.90] | +0.25 [−1.31, +0.98] | −1.18 [−2.21, +0.07] | −1.41 [−2.78, +0.20] |
+| Δ² | 21 vs 96, −75 [−100, +81] | 66 vs 93, −27 [−100, +95] | 51 vs 94, −43 [−99, +48] | 32 vs 99, −67 [−100, +71] |
+| KL | 0 vs 97, −97 [−100, +55] | 56 vs 98, −41 [−100, +85] | 45 vs 88, −43 [−99, +68] | 26 vs 94, −68 [−100, +79] |
+| UR_B | 61 vs 0, +61 [−92, +100] | 0 vs 93, −93 [−100, +92] | 0 vs 91, −91 [−100, +95] | 0 vs 92, −92 [−100, +74] |
+| UR_L | 72 vs 0, +72 [−91, +100] | 0 vs 91, −91 [−100, +93] | 0 vs 91, −91 [−100, +95] | 0 vs 92, −92 [−100, +72] |
+| \|Z\| | 13 vs 98, −85 [−100, +93] | 67 vs 86, −20 [−100, +99] | 47 vs 100, −53 [−100, +89] | 18 vs 98, −80 [−100, +81] |
+| \|KO\| | 41 vs 0, +41 [−100, +93] | 73 vs 0, +73 [−100, +99] | 18 vs 83, −65 [−99, +30] | 0 vs 78, −78 [−100, +34] |
 
-H passes for no measure here either. Opus's Δ² and KL λ̂ gaps, whose
-intervals lie below 0 on all questions, now include 0.
+H passes for no measure here either, and again 20 of the 24 gaps are below 0.
 
 ### All moves pooled, and the top halves
 
@@ -562,36 +600,36 @@ Each measure's 4 within source groups (1 = lowest, 4 = top), as in the
 | Δ² | 1 | 60 | +0.002 [−0.006, +0.010] | +1.09 [−1.32, +2.94] | +0.003 [−0.017, +0.036] | +0.68 [−0.36, +1.68] | 99% / 77% |
 | Δ² | 2 | 61 | +0.004 [−0.007, +0.036] | +0.68 [+0.16, +1.88] | +0.013 [−0.021, +0.098] | +0.69 [+0.24, +1.63] | 78% / 76% |
 | Δ² | 3 | 60 | +0.061 [−0.008, +0.100] | +1.19 [+0.40, +1.59] | +0.120 [−0.116, +0.220] | +1.06 [+0.06, +1.81] | 97% / 100% |
-| Δ² | 4 | 62 | −0.029 [−0.114, +0.076] | +0.40 [+0.10, +0.77] | +0.033 [−0.355, +0.641] | +0.57 [+0.03, +0.95] | — / 28% |
-| KL | 1 | 56 | −0.002 [−0.010, +0.015] | +0.13 [−1.69, +2.88] | −0.003 [−0.022, +0.045] | +0.27 [−0.87, +2.51] | — / — |
+| Δ² | 4 | 62 | −0.029 [−0.114, +0.076] | +0.40 [+0.10, +0.77] | +0.033 [−0.355, +0.641] | +0.57 [+0.03, +0.95] | 0% / 28% |
+| KL | 1 | 56 | −0.002 [−0.010, +0.015] | +0.13 [−1.69, +2.88] | −0.003 [−0.022, +0.045] | +0.27 [−0.87, +2.51] | 0% / 0% |
 | KL | 2 | 62 | +0.018 [−0.004, +0.047] | +1.34 [+0.35, +2.22] | +0.052 [−0.005, +0.121] | +1.31 [+0.42, +2.26] | 94% / 95% |
 | KL | 3 | 59 | +0.056 [−0.005, +0.097] | +1.18 [+0.44, +1.56] | +0.129 [−0.047, +0.218] | +1.16 [+0.28, +1.62] | 98% / 98% |
-| KL | 4 | 66 | −0.033 [−0.122, +0.067] | +0.38 [+0.07, +0.73] | −0.006 [−0.411, +0.601] | +0.52 [−0.05, +0.94] | — / — |
-| UR_B | 1 | 56 | −0.020 [−0.086, +0.061] | +0.37 [−0.08, +0.85] | +0.159 [−0.189, +0.801] | +0.82 [−0.14, +1.02] | — / 89% |
+| KL | 4 | 66 | −0.033 [−0.122, +0.067] | +0.38 [+0.07, +0.73] | −0.006 [−0.411, +0.601] | +0.52 [−0.05, +0.94] | 0% / 0% |
+| UR_B | 1 | 56 | −0.020 [−0.086, +0.061] | +0.37 [−0.08, +0.85] | +0.159 [−0.189, +0.801] | +0.82 [−0.14, +1.02] | 0% / 89% |
 | UR_B | 2 | 62 | +0.019 [−0.034, +0.066] | +0.81 [−0.07, +1.38] | +0.041 [−0.080, +0.143] | +0.78 [−0.11, +1.36] | 95% / 92% |
 | UR_B | 3 | 62 | +0.007 [−0.041, +0.074] | +0.57 [+0.05, +1.47] | +0.004 [−0.108, +0.163] | +0.51 [+0.07, +1.84] | 44% / 14% |
-| UR_B | 4 | 63 | +0.027 [−0.038, +0.070] | +0.80 [+0.16, +1.24] | −0.023 [−0.295, +0.148] | +0.38 [−0.09, +1.25] | 94% / — |
-| UR_L | 1 | 56 | −0.018 [−0.086, +0.059] | +0.39 [−0.09, +0.85] | +0.165 [−0.191, +0.792] | +0.83 [−0.17, +1.02] | — / 90% |
+| UR_B | 4 | 63 | +0.027 [−0.038, +0.070] | +0.80 [+0.16, +1.24] | −0.023 [−0.295, +0.148] | +0.38 [−0.09, +1.25] | 94% / 0% |
+| UR_L | 1 | 56 | −0.018 [−0.086, +0.059] | +0.39 [−0.09, +0.85] | +0.165 [−0.191, +0.792] | +0.83 [−0.17, +1.02] | 0% / 90% |
 | UR_L | 2 | 62 | +0.010 [−0.041, +0.067] | +0.65 [−0.10, +1.31] | +0.016 [−0.095, +0.148] | +0.60 [−0.15, +1.32] | 70% / 57% |
 | UR_L | 3 | 60 | +0.030 [−0.029, +0.078] | +0.90 [+0.15, +1.57] | +0.068 [−0.076, +0.174] | +0.92 [+0.16, +2.04] | 99% / 99% |
-| UR_L | 4 | 65 | +0.012 [−0.043, +0.065] | +0.61 [+0.14, +1.21] | −0.063 [−0.305, +0.138] | +0.30 [−0.09, +1.18] | 60% / — |
-| \|Z\| | 1 | 56 | −0.004 [−0.018, +0.009] | −0.09 [−1.90, +1.65] | −0.017 [−0.058, +0.024] | −0.18 [−4.92, +1.07] | — / — |
+| UR_L | 4 | 65 | +0.012 [−0.043, +0.065] | +0.61 [+0.14, +1.21] | −0.063 [−0.305, +0.138] | +0.30 [−0.09, +1.18] | 60% / 0% |
+| \|Z\| | 1 | 56 | −0.004 [−0.018, +0.009] | −0.09 [−1.90, +1.65] | −0.017 [−0.058, +0.024] | −0.18 [−4.92, +1.07] | 0% / 0% |
 | \|Z\| | 2 | 63 | +0.007 [−0.024, +0.058] | +0.69 [−0.07, +1.85] | +0.014 [−0.060, +0.131] | +0.65 [−0.06, +1.62] | 79% / 69% |
 | \|Z\| | 3 | 58 | +0.027 [−0.036, +0.104] | +0.69 [+0.24, +1.26] | +0.061 [−0.072, +0.686] | +0.68 [+0.27, +1.34] | 80% / 79% |
 | \|Z\| | 4 | 66 | +0.006 [−0.092, +0.080] | +0.53 [+0.08, +0.87] | +0.102 [−0.372, +0.596] | +0.69 [−0.03, +0.98] | 20% / 71% |
 | \|KO\| | 1 | 55 | +0.006 [−0.012, +0.022] | +1.26 [−0.84, +2.74] | +0.021 [−0.027, +0.062] | +1.49 [−0.75, +2.92] | 96% / 89% |
 | \|KO\| | 2 | 66 | +0.006 [−0.027, +0.049] | +0.72 [−0.18, +1.74] | +0.017 [−0.060, +0.115] | +0.72 [−0.10, +1.79] | 85% / 85% |
 | \|KO\| | 3 | 57 | +0.056 [−0.013, +0.100] | +1.12 [+0.36, +1.54] | +0.125 [−0.026, +0.223] | +1.11 [+0.38, +1.66] | 99% / 99% |
-| \|KO\| | 4 | 65 | −0.027 [−0.111, +0.071] | +0.39 [+0.08, +0.77] | +0.013 [−0.386, +0.605] | +0.54 [−0.01, +0.95] | — / 12% |
+| \|KO\| | 4 | 65 | −0.027 [−0.111, +0.071] | +0.39 [+0.08, +0.77] | +0.013 [−0.386, +0.605] | +0.54 [−0.01, +0.95] | 0% / 12% |
 
 **Opus 4.5**
 
 | measure | group | n | Brier achieved | λ̂ | log-loss achieved | c\* | share (Brier / log) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Δ² | 1 | 53 | +0.001 [−0.005, +0.020] | +0.95 [−1.23, +5.34] | −0.004 [−0.040, +0.060] | +0.25 [−1.66, +2.84] | 100% / — |
+| Δ² | 1 | 53 | +0.001 [−0.005, +0.020] | +0.95 [−1.23, +5.34] | −0.004 [−0.040, +0.060] | +0.25 [−1.66, +2.84] | 100% / 0% |
 | Δ² | 2 | 59 | +0.024 [+0.001, +0.045] | +2.27 [+0.59, +3.73] | +0.067 [+0.005, +0.122] | +2.06 [+0.60, +3.81] | 69% / 74% |
 | Δ² | 3 | 54 | +0.036 [−0.019, +0.065] | +1.28 [+0.08, +1.82] | +0.089 [−0.044, +0.160] | +1.24 [+0.15, +1.96] | 95% / 96% |
-| Δ² | 4 | 58 | +0.001 [−0.071, +0.093] | +0.50 [+0.19, +0.95] | −0.013 [−0.214, +0.236] | +0.48 [+0.18, +0.93] | 2% / — |
+| Δ² | 4 | 58 | +0.001 [−0.071, +0.093] | +0.50 [+0.19, +0.95] | −0.013 [−0.214, +0.236] | +0.48 [+0.18, +0.93] | 2% / 0% |
 | KL | 1 | 58 | +0.011 [−0.003, +0.027] | +3.54 [−0.30, +6.22] | +0.022 [−0.030, +0.066] | +2.35 [−1.65, +4.60] | 48% / 66% |
 | KL | 2 | 51 | +0.016 [−0.006, +0.043] | +1.53 [+0.08, +3.24] | +0.045 [−0.010, +0.117] | +1.44 [+0.26, +3.17] | 88% / 91% |
 | KL | 3 | 57 | +0.022 [−0.021, +0.061] | +0.99 [+0.02, +1.70] | +0.054 [−0.048, +0.147] | +0.96 [+0.12, +1.83] | 100% / 100% |
@@ -620,8 +658,8 @@ Each measure's 4 within source groups (1 = lowest, 4 = top), as in the
   interval including 0).
 - **Groups 1 and 2.** Their λ̂ is positive in 23 of the 24 cells, and for
   Opus often above 1 (moves too small), where the pilot's was negative in
-  11 of 12. Together with the top groups' smaller λ̂, this is why 20 of the
-  24 H gaps are below 0.
+  11 of 12. Pooled, the low halves were usually closer to the right size than
+  the top halves, so 20 of the 24 H gaps are below 0.
 - **Movement.** The low half holds 6 to 15% of the movement (ΣΔ²) for the
   size measures (pilot 2 to 7%) and about half for UR_B and UR_L (pilot
   13%). No c\* interval in these tables reaches the ±50 cap.
@@ -680,3 +718,63 @@ Every D interval includes 0, as in the pilot.
   audit passes it (see [Step 3](#step-3-evidence)). Arizona did not win, so
   the move counts as right. It is small (Δ² ≈ 0.005), so it barely changes
   any result. Haiku, reading the same text, moved from 0.04 to 0.01.
+
+## Earlier form of H
+
+Until 2026-12-28, H compared λ̂ and c\* themselves. A measure passed when its
+top half's λ̂ and c\* were both higher than its low half's, each gap with a 95%
+interval above 0. The halves and the bootstrap were the same as now.
+
+- **Why it changed.** A higher λ̂ means better justified moves only up to 1 (see
+  [Why H has this form](#why-h-has-this-form)). Above 1, the earlier form rated
+  moves that stopped short of the right size above moves of the right size.
+- **When it changed.** The reason lies in what λ̂ means, not in a result. But the
+  exploration's outcomes had been seen by then, so neither the pilot nor the
+  exploration run can test the current form. Only the test run can, after the
+  preregistration has fixed H.
+- **What it changes.** H passes for no measure in either form, but one result
+  reads differently. For Opus, the λ̂ gap's interval lies entirely below 0 for
+  Δ² and KL, so its small moves seemed better justified than its large ones.
+  But the small moves were too small (the low half's λ̂ is 2.08 for Δ² and
+  1.96 for KL) and the large ones too large (0.63 for both). So the two
+  halves' shares are close, and the intervals of the share gaps include 0.
+
+In the tables, each gap is the top half minus the low half [95% CI].
+
+**Pilot**
+
+| measure | λ̂ gap (Brier) | c\* gap (log loss) | H passes |
+| --- | --- | --- | --- |
+| Δ² | +1.83 [−1.11, +4.63] | +0.96 [−0.31, +5.19] | no |
+| KL | +2.43 [−0.32, +4.75] | +1.12 [+0.08, +6.34] | no |
+| UR_B | +1.39 [−0.31, +2.23] | +1.63 [−0.14, +4.62] | no |
+| UR_L | +1.45 [−0.31, +2.22] | +1.80 [−0.11, +6.05] | no |
+| \|Z\| | +1.21 [−1.36, +4.01] | +1.43 [−0.53, > +50] | no |
+| \|KO\| | +1.29 [−0.74, +3.96] | +1.12 [−0.66, +6.48] | no |
+
+An interval end shown as > +50 reaches the cap of the c\* search. For |Z|, the
+low half's c\* sits at the −50 cap in about 3% of resamples. In those resamples
+the gap is the top half's c\* plus 50, the largest gaps of all. They make up
+more than the top 2.5%, so the interval's top end (+50.67) is one of them.
+
+**Exploration**
+
+| measure | Haiku λ̂ gap | Haiku c\* gap | Opus λ̂ gap | Opus c\* gap |
+| --- | --- | --- | --- | --- |
+| Δ² | −0.15 [−1.24, +0.40] | −0.02 [−0.92, +0.45] | −1.45 [−2.86, −0.18] | −0.93 [−1.96, +0.14] |
+| KL | −0.60 [−1.48, +0.23] | −0.48 [−1.46, +0.27] | −1.33 [−2.71, −0.01] | −1.05 [−2.29, +0.19] |
+| UR_B | +0.18 [−0.34, +0.80] | −0.39 [−0.80, +0.53] | −0.03 [−0.70, +0.72] | −0.19 [−0.73, +0.76] |
+| UR_L | +0.25 [−0.31, +0.83] | −0.33 [−0.78, +0.58] | −0.10 [−0.74, +0.68] | −0.24 [−0.76, +0.73] |
+| \|Z\| | +0.01 [−1.03, +0.77] | +0.17 [−0.69, +0.91] | −0.61 [−1.39, +0.53] | −0.39 [−1.05, +0.51] |
+| \|KO\| | −0.26 [−1.17, +0.62] | −0.22 [−1.20, +0.63] | −1.06 [−1.97, +0.02] | −1.17 [−2.47, +0.07] |
+
+**Exploration without the 74 questions that may have been settled**
+
+| measure | Haiku λ̂ gap | Haiku c\* gap | Opus λ̂ gap | Opus c\* gap |
+| --- | --- | --- | --- | --- |
+| Δ² | −0.30 [−1.45, +0.64] | −0.12 [−1.33, +0.66] | −0.72 [−2.43, +0.31] | −0.54 [−2.13, +0.47] |
+| KL | −0.73 [−1.74, +0.38] | −0.56 [−1.83, +0.45] | −0.95 [−2.36, +0.44] | −0.77 [−2.28, +0.58] |
+| UR_B | +0.13 [−0.45, +0.77] | −0.46 [−0.90, +0.52] | −0.31 [−1.05, +0.61] | −0.49 [−1.05, +0.46] |
+| UR_L | +0.20 [−0.44, +0.79] | −0.43 [−0.90, +0.54] | −0.31 [−1.05, +0.60] | −0.49 [−1.05, +0.46] |
+| \|Z\| | −0.36 [−1.30, +0.85] | −0.07 [−0.97, +1.00] | −0.45 [−1.69, +0.55] | −0.39 [−1.36, +0.43] |
+| \|KO\| | +0.12 [−1.27, +0.90] | +0.25 [−1.31, +0.98] | −1.18 [−2.21, +0.07] | −1.41 [−2.78, +0.20] |

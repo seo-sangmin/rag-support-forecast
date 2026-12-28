@@ -19,7 +19,11 @@ question, λᵢ = (y − p)/Δ is how much of the move held up. Since y is 1 or 
 it is 1 or more if the move pointed the way things went and below 0 if not.
 For a group of moves, λ̂ (Brier) and c\*
 (log loss) are the one scale that, applied to all its moves, would have
-scored best: 1 = right size, < 1 = too large, > 1 = too small.
+scored best: 1 = right size, < 1 = too large, > 1 = too small. The group's
+**share** is the improvement its moves brought, divided by the improvement
+they would have brought at that best scale. It is 100% when the moves were the
+right size, falls when they were too large or too small, and is 0% when they
+did not help.
 
 A question's improvement is (size of the move) × (λᵢ − break-even), with size
 2Δ² for Brier and Δ·Δlogit for log loss. So any measure that grows with move
@@ -29,13 +33,13 @@ justified. SQ2 and SQ3 take the size out.
 ## Hypothesis (draft)
 
 **H: in each measure's top half, moves are better justified than in its low
-half, judged by how much of each move held up.**
+half, judged by the share of the best possible improvement they reached.**
 For each measure, the questions whose forecast moved are ranked within
 their source and cut into 4 groups. The top half pools groups 3 and 4, the low
 half groups 1 and 2. H passes for a measure only if both gaps are above 0:
 
-- Brier: λ̂(top half) − λ̂(low half) > 0
-- log loss: c\*(top half) − c\*(low half) > 0
+- Brier: share(top half) − share(low half) > 0
+- log loss: share(top half) − share(low half) > 0
 
 A gap counts as above 0 when its 95% bootstrap interval lies above 0 (one
 direction at 2.5%). Each measure's result answers its own question, so there
@@ -44,11 +48,17 @@ results are not a ranking. Everything else (q vs p overall, SQ1, SQ2 per
 group, SQ3) is an estimate with its interval.
 [DETAILS.md](DETAILS.md#hypothesis-h) gives the reasons and the power checks.
 
+Until 2026-12-28, H compared λ̂ and c\* themselves. But a higher λ̂ means
+better justified moves only up to 1. Above 1 the moves were too small, so H
+now compares shares. This changed after the exploration run, and H passes for
+no measure in either form ([earlier form](DETAILS.md#earlier-form-of-h)).
+
 ## Stages
 
 1. **Pilot** (done): 100 of the 348 questions. It shaped H, so it cannot test H.
 2. **Exploration run** (done): 297 questions from two later dates, outcomes
-   looked at, to recheck the pilot patterns and the power numbers.
+   looked at, to recheck the pilot patterns and the power numbers. H took its
+   current form after this run, so it cannot test H either.
 3. **Preregistration**: fixes H, its pass rule and the number of test dates
    before any test outcome is seen. It also specifies how to identify
    questions whose answers were already public at the freeze and whether
@@ -62,19 +72,21 @@ Brier fell from 0.187 to 0.165 (improvement +0.022 [−0.005, +0.071]) and log
 loss from 0.537 to 0.477 (+0.059 [−0.006, +0.177]). q beat p on 31 of the
 100. Cells are estimate [95% CI].
 
-**H on the pilot** (each gap is top half minus low half)
+**H on the pilot** (the top half's share vs the low half's in %, then the gap
+in points [95% CI], rounded after subtracting)
 
-| measure | λ̂ gap (Brier) | c\* gap (log loss) | H passes |
+| measure | Brier | log loss | H passes |
 | --- | --- | --- | --- |
-| Δ² | +1.83 [−1.11, +4.63] | +0.96 [−0.31, +5.19] | no |
-| KL | +2.43 [−0.32, +4.75] | +1.12 [+0.08, +6.34] | no |
-| UR_B | +1.39 [−0.31, +2.23] | +1.63 [−0.14, +4.62] | no |
-| UR_L | +1.45 [−0.31, +2.22] | +1.80 [−0.11, +6.05] | no |
-| \|Z\| | +1.21 [−1.36, +4.01] | +1.43 [−0.53, > +50] | no |
-| \|KO\| | +1.29 [−0.74, +3.96] | +1.12 [−0.66, +6.48] | no |
+| Δ² | 96 vs 0, +96 [−24, +100] | 97 vs 0, +97 [−5, +100] | no |
+| KL | 98 vs 0, +98 [−3, +100] | 98 vs 0, +98 [0, +100] | no |
+| UR_B | 100 vs 0, +100 [−1, +100] | 100 vs 0, +100 [−2, +100] | no |
+| UR_L | 100 vs 0, +100 [−1, +100] | 100 vs 0, +100 [−2, +100] | no |
+| \|Z\| | 97 vs 0, +97 [−26, +100] | 97 vs 0, +97 [−12, +100] | no |
+| \|KO\| | 98 vs 0, +98 [−8, +100] | 97 vs 0, +97 [−9, +100] | no |
 
-Every gap is above 0, but every λ̂ interval includes 0, so H passes for no
-measure (> +50: the interval reaches the cap of the c\* search).
+Every top half reached at least 96% of the best possible improvement, and no
+low half's moves helped. But every interval reaches 0 or below, so H passes
+for no measure.
 
 - **SQ1:** the size measures (Δ², KL, |Z|, |KO|) have Pearson +0.48 to +0.86,
   carried by about five large moves, but Spearman near 0. UR_B and UR_L are
@@ -94,9 +106,9 @@ intervals have only 5 such events to resample. Full tables and limits are in
 
 297 questions from the 2026-03-15 set (232) and the 2026-10-11 set (65)
 ([how they were drawn](data/exploration/README.md)), forecast by Haiku 4.5
-and by Opus 4.5 from the same evidence. H was written down before this run,
-so unlike the pilot, these questions did not shape it. Cells are estimate
-[95% CI].
+and by Opus 4.5 from the same evidence. H's
+[earlier form](DETAILS.md#earlier-form-of-h) was written down before this run,
+its current form after it. Cells are estimate [95% CI].
 
 | | Haiku 4.5 | Opus 4.5 |
 | --- | --- | --- |
@@ -107,22 +119,22 @@ so unlike the pilot, these questions did not shape it. Cells are estimate
 | Brier improvement | +0.007 [−0.015, +0.032] | +0.012 [−0.006, +0.030] |
 | log loss improvement | +0.035 [−0.060, +0.162] | +0.026 [−0.023, +0.075] |
 
-**H on the exploration** (each gap is top half minus low half)
+**H on the exploration** (cells as in the pilot table)
 
-| measure | Haiku λ̂ gap | Haiku c\* gap | Opus λ̂ gap | Opus c\* gap |
+| measure | Haiku, Brier | Haiku, log loss | Opus, Brier | Opus, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | −0.15 [−1.24, +0.40] | −0.02 [−0.92, +0.45] | −1.45 [−2.86, −0.18] | −0.93 [−1.96, +0.14] |
-| KL | −0.60 [−1.48, +0.23] | −0.48 [−1.46, +0.27] | −1.33 [−2.71, −0.01] | −1.05 [−2.29, +0.19] |
-| UR_B | +0.18 [−0.34, +0.80] | −0.39 [−0.80, +0.53] | −0.03 [−0.70, +0.72] | −0.19 [−0.73, +0.76] |
-| UR_L | +0.25 [−0.31, +0.83] | −0.33 [−0.78, +0.58] | −0.10 [−0.74, +0.68] | −0.24 [−0.76, +0.73] |
-| \|Z\| | +0.01 [−1.03, +0.77] | +0.17 [−0.69, +0.91] | −0.61 [−1.39, +0.53] | −0.39 [−1.05, +0.51] |
-| \|KO\| | −0.26 [−1.17, +0.62] | −0.22 [−1.20, +0.63] | −1.06 [−1.97, +0.02] | −1.17 [−2.47, +0.07] |
+| Δ² | 48 vs 86, −39 [−100, +78] | 68 vs 76, −8 [−100, +92] | 66 vs 73, −7 [−92, +42] | 55 vs 88, −33 [−99, +32] |
+| KL | 32 vs 98, −66 [−100, +50] | 59 vs 99, −40 [−100, +48] | 66 vs 76, −10 [−95, +42] | 56 vs 85, −29 [−99, +39] |
+| UR_B | 79 vs 1, +77 [−81, +100] | 0 vs 90, −90 [−100, +95] | 81 vs 86, −5 [−99, +99] | 56 vs 87, −31 [−100, +98] |
+| UR_L | 86 vs 0, +86 [−77, +100] | 0 vs 87, −87 [−100, +97] | 74 vs 90, −16 [−100, +99] | 45 vs 90, −45 [−100, +97] |
+| \|Z\| | 52 vs 48, +4 [−100, +93] | 74 vs 0, +74 [−99, +99] | 63 vs 96, −33 [−100, +93] | 56 vs 100, −44 [−100, +93] |
+| \|KO\| | 40 vs 96, −56 [−100, +88] | 63 vs 98, −35 [−100, +96] | 49 vs 85, −35 [−98, +28] | 40 vs 84, −44 [−99, +33] |
 
-H passes for no measure in either model. Unlike the pilot, most gaps are
-below 0. For Opus, the λ̂ gap's interval lies entirely below 0 for Δ² and
-KL: its small moves were better justified than its large ones. Leaving out
-the 74 questions whose answer may have been public at the freeze, H again
-passes for no measure ([DETAILS.md](DETAILS.md#exploration-results)).
+H passes for no measure in either model, since every interval includes 0.
+Unlike the pilot, 20 of the 24 gaps are below 0: the low half's moves were
+usually closer to the right size. Leaving out the 74 questions whose answer
+may have been public at the freeze, H again passes for no measure
+([DETAILS.md](DETAILS.md#exploration-results)).
 
 - **SQ1:** the size measures' Pearson is near 0 (−0.12 to +0.21, except
   +0.71 for Haiku's KL under log loss, which one question carries), and
@@ -186,7 +198,7 @@ decided by only 10 shared events.
    (1 = lowest), and pool group g across sources, so every group has the same
    source mix. Per group: *achieved* = mean improvement (A), and λ̂ and c\* (B).
 9. **H:** pool groups 3 and 4 (top half) and groups 1 and 2 (low half), compute
-   λ̂ and c\* over each half's moves, and take top minus low. Each gap gets a
+   each half's share under both scores, and take top minus low. Each gap gets a
    95% family bootstrap interval, with the groups rebuilt in each resample.
 10. **SQ3:** hold out one source at a time. Mark group g "keep p" if its mean
     improvement on the other sources is below 0, and apply the marks to the
