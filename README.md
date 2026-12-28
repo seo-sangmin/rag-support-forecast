@@ -86,7 +86,8 @@ in points [95% CI], rounded after subtracting)
 
 Every top half reached at least 96% of the best possible improvement, and no
 low half's moves helped. But every interval reaches 0 or below, so H passes
-for no measure.
+for no measure. On a run this small, chance alone already favors the top half
+([why](DETAILS.md#why-h-has-this-form)).
 
 - **SQ1:** the size measures (Δ², KL, |Z|, |KO|) have Pearson +0.48 to +0.86,
   carried by about five large moves, but Spearman near 0. UR_B and UR_L are

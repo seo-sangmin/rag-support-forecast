@@ -109,6 +109,25 @@ hypothesis, and everything else is an
 3. With 0%, all moves that did not help count as equally unjustified. The price
    is that H cannot tell moves that hurt a little from moves that hurt a lot.
 
+**Chance lowers an estimated share.** A share is highest at λ̂ = 1. So when
+luck pushes λ̂ away from 1, in either direction, the estimated share falls. It
+falls most in the half with the noisier λ̂. For Δ², KL, |Z| and |KO| that is
+the low half, because its moves are small. Suppose every q were the true
+chance, so that both halves deserve 100%. The average estimated Brier shares
+of these four measures would still differ (4,000 simulated sets of outcomes
+per run):
+
+| run | questions | top half | low half |
+| --- | --- | --- | --- |
+| Pilot | 100 | 96% | 49 to 58% |
+| Exploration, both models | 297 | 97 to 98% | 71 to 80% |
+| Test of ten such runs | 2,970 | 100% | 95 to 98% |
+
+So on a small run, chance alone can put the top half ahead, and a gap should
+be read only with its interval. The pass rule is not fooled: in this case H
+passes for any one measure in at most 1.5% of simulated runs of 100 or 297
+questions.
+
 **Why halves.** A measure tells justified updates apart if the updates it
 rates high are better justified than those it rates low. The median is the
 default line between high and low, so the halves split each source at its
