@@ -110,10 +110,10 @@ keys (step 6).
   consideration of disjunction, conjunction, and individual testing.
   *Synthese*, 199(3–4), 10969–11000.
   <https://doi.org/10.1007/s11229-021-03276-4>. Alpha needs adjusting only
-  when any one passing test would support the claim (disjunction testing).
-  It does not when every test must pass (conjunction testing), as H's two
-  gaps must, or when each test answers its own question (individual
-  testing), as each of the six measures does. See
+  when any one passing test would support the claim (disjunction testing),
+  as any of H's 12 comparisons would. H adjusts for that with 98% intervals
+  instead of 95%. It does not when every test must pass (conjunction
+  testing), as both scores and both models must within a comparison. See
   [What H tests](DETAILS.md#what-h-tests) and
   [Testing six measures](DETAILS.md#testing-six-measures) in DETAILS.md.
 - Lakens, D. (2022). Sample size justification. *Collabra: Psychology*,

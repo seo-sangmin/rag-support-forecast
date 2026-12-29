@@ -85,8 +85,11 @@ freeze date, not by model.
 
 The final files are `data/results/run_20261120T025349Z.csv` (Haiku 4.5) and
 `data/results/run_20261120T030940Z.csv` (Opus 4.5), each with its two summary
-files (`_summary.json` and `_drop_maybe_settled_summary.json`). The README
-summarizes their results under
+files (`_summary.json` and `_drop_maybe_settled_summary.json`). H's check of
+both models together has two more, which start with Haiku's file name
+(`_both_models_summary.json` and
+`_both_models_drop_maybe_settled_summary.json`). The README summarizes the
+results under
 [Exploration results](../../README.md#exploration-results-exploratory), and
 [DETAILS.md](../../DETAILS.md#exploration-results) has the full tables.
 
@@ -96,9 +99,9 @@ A question can be settled before its freeze. In the pilot, San Diego FC had
 clinched its playoff berth before the freeze (see
 [DETAILS.md](../../DETAILS.md#pilot-results)). No test question is checked
 by hand. Instead, `scripts/analyze_results.py` is run twice on each results
-file, once as usual and once with `--drop-maybe-settled`. The second run
-writes its own summary file ending in `_drop_maybe_settled_summary.json`
-and leaves out two kinds of questions:
+file, and twice on both models' files together, once as usual and once with
+`--drop-maybe-settled`. The second run writes its own summary file ending in
+`_drop_maybe_settled_summary.json` and leaves out two kinds of questions:
 
 1. Every market question whose crowd price at the freeze was 0.05 or less or
    0.95 or more.
@@ -126,11 +129,11 @@ smallest round cutoff that catches all 4 settled markets.
 ## What it decides before the preregistration
 
 - Dataset questions per source in the test, 15 or 20, from the family
-  correlation and the spread, not from whether H passes here.
-- The test size, from the power of each model
+  correlation and the spread, not from whether H holds here.
+- The test size, from the chance that H holds in simulated tests
   ([DETAILS.md](../../DETAILS.md#power-and-test-size)).
 - Which of the two values of H (see the previous section) decides whether H
-  passes.
+  holds.
 - How to treat linked markets. Kalshi often lists several contracts that one
   number decides (one per threshold), and some Polymarket questions come in
   pairs about one event. The analysis counts each market as its own event,
@@ -146,5 +149,6 @@ smallest round cutoff that catches all 4 settled markets.
 **Planned test (for reference):** every ForecastBench question set from
 2025-12-07 to 2026-09-27 except 2026-03-15, each market question once on its
 first date (none from the pilot or this exploration), and 15 or 20 dataset
-questions per source per date. The test forecasts should be made by early
-January 2027, while both models are still available.
+questions per source per date. H needs both models, and Anthropic
+[retires Opus 4.5 on 2027-01-22](https://platform.claude.com/docs/en/about-claude/model-deprecations),
+so its test forecasts must be made before that day.

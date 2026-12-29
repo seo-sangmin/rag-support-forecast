@@ -32,26 +32,35 @@ justified. SQ2 and SQ3 take the size out.
 
 ## Hypothesis (draft)
 
-**H: in each measure's top half, moves are better justified than in its low
-half, judged by the share of the best possible improvement they reached.**
-For each measure, the questions whose forecast moved are ranked within
-their source and cut into 4 groups. The top half pools groups 3 and 4, the low
-half groups 1 and 2. H passes for a measure only if both gaps are above 0:
+**H: for at least one of the six measures, moves with large values and moves
+with small values capture different shares of the best possible improvement,
+when Haiku's and Opus's moves are put together.**
 
-- Brier: share(top half) − share(low half) > 0
-- log loss: share(top half) − share(low half) > 0
+For each measure, the moves of each model (Haiku 4.5 and Opus 4.5) are ranked
+within their source and cut into 4 groups. Then two comparisons each split both
+models' moves into a large side and a small side:
 
-A gap counts as above 0 when its 95% bootstrap interval lies above 0 (one
-direction at 2.5%). Each measure's result answers its own question, so there
-is no correction for testing six. No test compares the measures, so the six
-results are not a ranking. Everything else (q vs p overall, SQ1, SQ2 per
-group, SQ3) is an estimate with its interval.
-[DETAILS.md](DETAILS.md#hypothesis-h) gives the reasons and the power checks.
+- **Top quarter:** group 4 vs groups 1 to 3
+- **Top half:** groups 3 and 4 vs groups 1 and 2
 
-Until 2026-12-28, H compared λ̂ and c\* themselves. But a higher λ̂ means
-better justified moves only up to 1. Above 1 the moves were too small, so H
-now compares shares. This changed after the exploration run, and H passes for
-no measure in either form ([earlier form](DETAILS.md#earlier-form-of-h)).
+The gap is share(large side) − share(small side). A side is *clearly ahead* in
+a comparison only if, for both Brier and log loss, the gap's whole 98% bootstrap
+interval favors that side, and so does the gap within each model's own moves.
+
+H holds if one side is clearly ahead in at least one comparison of at least one
+measure. Either side may be the one ahead, and H does not predict which. Each
+measure then gets its own answer to the main question: large values mark the
+better justified moves, small values do, or there is no clear difference.
+
+Luck has 12 chances (six measures, two comparisons each), so the intervals are
+98% instead of 95%. In simulated tests without any difference, H then holds in
+about 5% of them at most. No test compares the measures, so the answers are not
+a ranking. Everything else (q vs p overall, SQ1, SQ2 per group, SQ3) is an
+estimate with its interval. [DETAILS.md](DETAILS.md#hypothesis-h) gives the
+reasons and the power checks.
+
+H took this form on 2026-12-29, after the exploration run, so only the test run
+can test it ([earlier forms](DETAILS.md#earlier-forms-of-h)).
 
 ## Stages
 
@@ -59,8 +68,8 @@ no measure in either form ([earlier form](DETAILS.md#earlier-form-of-h)).
 2. **Exploration run** (done): 297 questions from two later dates, outcomes
    looked at, to recheck the pilot patterns and the power numbers. H took its
    current form after this run, so it cannot test H either.
-3. **Preregistration**: fixes H, its pass rule and the number of test dates
-   before any test outcome is seen. It also specifies how to identify
+3. **Preregistration**: fixes H, the rule for when it holds and the number of
+   test dates before any test outcome is seen. It also specifies how to identify
    questions whose answers were already public at the freeze and whether
    to include them in the test sample.
 4. **Test run**: the new dates, analyzed once as preregistered.
@@ -72,22 +81,23 @@ Brier fell from 0.187 to 0.165 (improvement +0.022 [−0.005, +0.071]) and log
 loss from 0.537 to 0.477 (+0.059 [−0.006, +0.177]). q beat p on 31 of the
 100. Cells are estimate [95% CI].
 
-**H on the pilot** (the top half's share vs the low half's in %, then the gap
-in points [95% CI], rounded after subtracting)
+**H's comparisons on the pilot** (the large side's share vs the small side's in
+%, then the gap in points [98% CI], rounded after subtracting)
 
-| measure | Brier | log loss | H passes |
-| --- | --- | --- | --- |
-| Δ² | 96 vs 0, +96 [−24, +100] | 97 vs 0, +97 [−5, +100] | no |
-| KL | 98 vs 0, +98 [−3, +100] | 98 vs 0, +98 [0, +100] | no |
-| UR_B | 100 vs 0, +100 [−1, +100] | 100 vs 0, +100 [−2, +100] | no |
-| UR_L | 100 vs 0, +100 [−1, +100] | 100 vs 0, +100 [−2, +100] | no |
-| \|Z\| | 97 vs 0, +97 [−26, +100] | 97 vs 0, +97 [−12, +100] | no |
-| \|KO\| | 98 vs 0, +98 [−8, +100] | 97 vs 0, +97 [−9, +100] | no |
+| measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
+| --- | --- | --- | --- | --- |
+| Δ² | 97 vs 0, +97 [−99, +100] | 97 vs 0, +97 [−83, +100] | 96 vs 0, +96 [−60, +100] | 97 vs 0, +97 [−20, +100] |
+| KL | 98 vs 0, +98 [−84, +100] | 98 vs 0, +98 [−42, +100] | 98 vs 0, +98 [−17, +100] | 98 vs 0, +98 [−3, +100] |
+| UR_B | 100 vs 25, +75 [−97, +100] | 100 vs 0, +100 [−54, +100] | 100 vs 0, +100 [−12, +100] | 100 vs 0, +100 [−9, +100] |
+| UR_L | 100 vs 28, +72 [−97, +100] | 100 vs 0, +100 [−55, +100] | 100 vs 0, +100 [−11, +100] | 100 vs 0, +100 [−8, +100] |
+| \|Z\| | 98 vs 0, +98 [−99, +100] | 99 vs 0, +99 [−67, +100] | 97 vs 0, +97 [−69, +100] | 97 vs 0, +97 [−32, +100] |
+| \|KO\| | 100 vs 0, +100 [−66, +100] | 100 vs 0, +100 [−40, +100] | 98 vs 0, +98 [−28, +100] | 97 vs 0, +97 [−26, +100] |
 
-Every top half reached at least 96% of the best possible improvement, and no
-low half's moves helped. But every interval reaches 0 or below, so H passes
-for no measure. On a run this small, chance alone already favors the top half
-([why](DETAILS.md#why-h-has-this-form)).
+Every large side captured at least 96% of the best possible improvement, and no
+small side more than 28%. But every interval includes 0, so no side is clearly
+ahead for any measure. On a run this small, chance alone already favors the
+large side ([why](DETAILS.md#why-h-has-this-form)). H itself needs both models'
+moves, and the pilot used only Haiku.
 
 - **SQ1:** the size measures (Δ², KL, |Z|, |KO|) have Pearson +0.48 to +0.86,
   carried by about five large moves, but Spearman near 0. UR_B and UR_L are
@@ -108,7 +118,7 @@ intervals have only 5 such events to resample. Full tables and limits are in
 297 questions from the 2026-03-15 set (232) and the 2026-10-11 set (65)
 ([how they were drawn](data/exploration/README.md)), forecast by Haiku 4.5
 and by Opus 4.5 from the same evidence. H's
-[earlier form](DETAILS.md#earlier-form-of-h) was written down before this run,
+[first form](DETAILS.md#earlier-forms-of-h) was written down before this run,
 its current form after it. Cells are estimate [95% CI].
 
 | | Haiku 4.5 | Opus 4.5 |
@@ -120,21 +130,24 @@ its current form after it. Cells are estimate [95% CI].
 | Brier improvement | +0.007 [−0.015, +0.032] | +0.012 [−0.006, +0.030] |
 | log loss improvement | +0.035 [−0.060, +0.162] | +0.026 [−0.023, +0.075] |
 
-**H on the exploration** (cells as in the pilot table)
+**H on the exploration** (both models' moves together, cells as in the pilot
+table)
 
-| measure | Haiku, Brier | Haiku, log loss | Opus, Brier | Opus, log loss |
+| measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | 48 vs 86, −39 [−100, +78] | 68 vs 76, −8 [−100, +92] | 66 vs 73, −7 [−92, +42] | 55 vs 88, −33 [−99, +32] |
-| KL | 32 vs 98, −66 [−100, +50] | 59 vs 99, −40 [−100, +48] | 66 vs 76, −10 [−95, +42] | 56 vs 85, −29 [−99, +39] |
-| UR_B | 79 vs 1, +77 [−81, +100] | 0 vs 90, −90 [−100, +95] | 81 vs 86, −5 [−99, +99] | 56 vs 87, −31 [−100, +98] |
-| UR_L | 86 vs 0, +86 [−77, +100] | 0 vs 87, −87 [−100, +97] | 74 vs 90, −16 [−100, +99] | 45 vs 90, −45 [−100, +97] |
-| \|Z\| | 52 vs 48, +4 [−100, +93] | 74 vs 0, +74 [−99, +99] | 63 vs 96, −33 [−100, +93] | 56 vs 100, −44 [−100, +93] |
-| \|KO\| | 40 vs 96, −56 [−100, +88] | 63 vs 98, −35 [−100, +96] | 49 vs 85, −35 [−98, +28] | 40 vs 84, −44 [−99, +33] |
+| Δ² | 0 vs 96, −96 [−100, +6] | 12 vs 100, −88 [−100, +72] | 56 vs 96, −40 [−100, +25] | 64 vs 100, −36 [−100, +51] |
+| KL | 0 vs 97, −97 [−100, +5] | 7 vs 98, −92 [−100, +23] | 48 vs 90, −42 [−100, +25] | 58 vs 94, −37 [−100, +26] |
+| UR_B | 90 vs 53, +37 [−98, +100] | 9 vs 82, −73 [−100, +96] | 80 vs 52, +28 [−96, +100] | 15 vs 89, −74 [−100, +97] |
+| UR_L | 65 vs 69, −5 [−99, +100] | 0 vs 88, −88 [−100, +91] | 82 vs 49, +32 [−97, +100] | 21 vs 88, −66 [−100, +98] |
+| \|Z\| | 49 vs 85, −36 [−100, +89] | 66 vs 80, −14 [−100, +95] | 57 vs 99, −42 [−100, +94] | 68 vs 88, −20 [−100, +98] |
+| \|KO\| | 0 vs 100, −100 [−100, +36] | 24 vs 100, −76 [−100, +58] | 44 vs 97, −53 [−100, +72] | 56 vs 97, −42 [−100, +78] |
 
-H passes for no measure in either model, since every interval includes 0.
-Unlike the pilot, 20 of the 24 gaps are below 0: the low half's moves were
-usually closer to the right size. Leaving out the 74 questions whose answer
-may have been public at the freeze, H again passes for no measure
+H does not hold on this run: every interval includes 0, so no side is clearly
+ahead for any measure. Unlike on the pilot, the small side leads in 21 of the
+24 gaps, so its moves were usually closer to the right size. But a run this
+small would miss most real differences
+([power](DETAILS.md#power-and-test-size)). Leaving out the 74 questions whose
+answer may have been public at the freeze, again no side is clearly ahead
 ([DETAILS.md](DETAILS.md#exploration-results)).
 
 - **SQ1:** the size measures' Pearson is near 0 (−0.12 to +0.21, except
@@ -190,17 +203,18 @@ decided by only 10 shared events.
    likelihood ratio |logit q − logit p|, so each pair gives the same results
    except SQ1's Pearson.
 7. **SQ1:** Pearson and Spearman correlation of each measure with each
-   improvement. All CIs are 95% percentile bootstrap intervals (10,000
-   resamples) over **families**: dataset questions (acled, dbnomics, fred,
-   wikipedia, yfinance) with the same source and resolution day share one
+   improvement. All CIs are 95% percentile bootstrap intervals (98% for H,
+   10,000 resamples) over **families**: dataset questions (acled, dbnomics,
+   fred, wikipedia, yfinance) with the same source and resolution day share one
    deciding event, so they form one family. Each market question is its own.
 8. **SQ2:** use the questions whose forecast moved (Δ ≠ 0). For each measure,
    rank them within their own source, cut each source into 4 groups
    (1 = lowest), and pool group g across sources, so every group has the same
    source mix. Per group: *achieved* = mean improvement (A), and λ̂ and c\* (B).
-9. **H:** pool groups 3 and 4 (top half) and groups 1 and 2 (low half), compute
-   each half's share under both scores, and take top minus low. Each gap gets a
-   95% family bootstrap interval, with the groups rebuilt in each resample.
+9. **H:** put both models' groups from step 8 together, compute the share of
+   each side of the two comparisons under both scores, and take large minus
+   small. Each gap gets a 98% family bootstrap interval, with the groups rebuilt
+   in each resample. Both models' forecasts on a question stay in one family.
 10. **SQ3:** hold out one source at a time. Mark group g "keep p" if its mean
     improvement on the other sources is below 0, and apply the marks to the
     held out source. D = mean score(always q) − score(rule), so D > 0 means
@@ -214,7 +228,8 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env  # fill in ANTHROPIC_API_KEY and ASKNEWS_API_KEY
 python scripts/run_experiment.py --question-sets 2025-10-26 --max-questions 5  # smoke test; --help lists all flags
-python scripts/analyze_results.py data/results/run_<timestamp>.csv  # writes run_<timestamp>_summary.json (~5 min)
+python scripts/analyze_results.py data/results/run_<timestamp>.csv  # one model, writes run_<timestamp>_summary.json (~15 min)
+python scripts/analyze_results.py data/results/run_<haiku>.csv data/results/run_<opus>.csv  # H, writes run_<haiku>_both_models_summary.json (~5 min)
 python scripts/audit_leakage.py  # offline: flag cached evidence dated after each freeze
 pytest -q
 ```
@@ -230,8 +245,8 @@ Each run writes `run_<timestamp>.csv` (one row per question, `p_h` = p,
 `p_he` = q, with reasoning) and `run_<timestamp>.meta.json` (seed, flags,
 model, retrieval settings, selected and failed questions). The analysis writes
 `run_<timestamp>_summary.json` (`correlations` SQ1, `all_moved` all moves
-pooled, `warrant` SQ2, `hypothesis` H, `decision` SQ3, `ci_method`).
-`data/archive/` keeps the July
+pooled, `warrant` SQ2, `decision` SQ3, `hypothesis` H's check on that model
+alone, `ci_method`). `data/archive/` keeps the July
 2026 runs made with earlier prompts. The code is in `src/rag_forecast/` (data,
 retrieval, prompts, forecasting, pipeline, metrics, audit, cache, rate_limiter,
 config).
