@@ -2,7 +2,7 @@
 
 A simulated test copies the runs' questions, each copy with its own events, and draws new outcomes in which
 the large and the small values of one measure have different true λ. H is then checked as in
-analyze_results.py: both models' moves put together, families resampled and groups rebuilt.
+analyze_results.py: the two models' shares averaged, families resampled and groups rebuilt.
 DETAILS.md ("Power and test size") explains the cases.
 """
 
@@ -16,8 +16,14 @@ from scipy import optimize, special, stats
 import analyze_results as ar  # also puts src/ on sys.path
 from rag_forecast.metrics import shift_measures, within_source_groups  # noqa: E402
 
-# True λ of the large and the small side of one measure, in both models, and the comparison that splits the sides.
-PATTERNS = (("top_half", 1, 0), ("top_half", 1, 0.586), ("top_quarter", 0.5, 0.85), ("top_quarter", 0.6, 0.8))
+# The comparison that splits one measure's moves, and the two models' true λ on its large and on its small side.
+PATTERNS = (
+    ("top_half", (1, 1), (0, 0)),
+    ("top_half", (1, 1), (0.586, 0.586)),
+    ("top_quarter", (0.5, 0.5), (0.85, 0.85)),
+    ("top_quarter", (0.6, 0.6), (0.8, 0.8)),
+    ("top_half", (1, 1), (0.6, 1.4)),
+)
 # True λ of each model, the same for all its moves, so that H can hold only by luck.
 NO_DIFFERENCE = ((1, 1), (0.8, 0.8), (0.7, 0.7), (0.6, 0.6), (0.5, 0.9))
 FAMILY_CORR = 0.3  # assumed correlation between the outcomes of one dataset family
@@ -78,7 +84,7 @@ def main() -> None:
     p, q, model = (mv[c].to_numpy() for c in ("p_h", "p_he", "model"))
     d, src, question = q - p, (mv["model"] + "|" + mv["source"]).to_numpy(), pd.factorize(mv["question"])[0]
     family, event = (mv.groupby([c, "copy"]).ngroup().to_numpy() for c in ("family", "question"))
-    models = [f.stem for f in args.csv]
+    rows = [model == f.stem for f in args.csv]  # each model's moves
     measures = shift_measures(p, q, ar.LOG_LOSS_EPS)
     groups = {m: within_source_groups(x, src, ar.GROUPS) for m, x in measures.items()}
 
@@ -86,39 +92,45 @@ def main() -> None:
     for name, hi, lo in PATTERNS:
         for m, g in groups.items():
             large = g > ar.H_COMPARISONS[name]
-            parts = [side & (model == k) for side in (large, ~large) for k in models]
-            cases.append((f"{name} {hi} vs {lo}, {m}", true_chances(np.where(large, hi, lo), parts, question, p, d)))
+            parts = [side & r for side in (large, ~large) for r in rows]
+            lam = np.where(large, np.where(rows[0], *hi), np.where(rows[0], *lo))
+            cases.append((f"{name} {hi} vs {lo}, {m}", true_chances(lam, parts, question, p, d)))
     for lams in NO_DIFFERENCE:
-        parts = [r & (model == k) for g in groups.values() for r in (g <= 2, g == 3, g == 4) for k in models]
-        lam = np.where(model == models[0], *lams)
+        parts = [part & r for g in groups.values() for part in (g <= 2, g == 3, g == 4) for r in rows]
+        lam = np.where(rows[0], *lams)
         cases.append((f"no difference, λ {lams[0]} and {lams[1]}", true_chances(lam, parts, question, p, d)))
 
     rng = np.random.default_rng(ar.CI_SEED)
     shared, own = (rng.standard_normal((i.max() + 1, TESTS))[i] for i in (family, event))
     luck = stats.norm.cdf(np.sqrt(FAMILY_CORR) * shared + np.sqrt(1 - FAMILY_CORR) * own)
     pools = [np.flatnonzero(family == f) for f in range(family.max() + 1)]
-    draws = [np.concatenate([pools[j] for j in rng.integers(0, len(pools), size=len(pools))]) for _ in range(RESAMPLES)]
+    draws = [np.arange(len(p))]  # the simulated test itself, then its resamples
+    draws += [np.concatenate([pools[j] for j in rng.integers(len(pools), size=len(pools))]) for _ in range(RESAMPLES)]
     tail = 50 * (1 - ar.H_CONFIDENCE)
     ahead = np.zeros((len(cases), len(measures), TESTS), dtype=bool)  # is a side clearly ahead for this measure?
     for j, (m, x) in enumerate(measures.items()):
-        counts = np.zeros((ar.GROUPS, RESAMPLES, len(p)), dtype=np.float32)
+        counts = np.zeros((ar.GROUPS, len(draws), len(p)), dtype=np.float32)
         for b, i in enumerate(draws):
             np.add.at(counts[:, b], (within_source_groups(x[i], src[i], ar.GROUPS) - 1, i), 1)
         for cut in ar.H_COMPARISONS.values():
-            sides = [counts[cut:].sum(axis=0), counts[:cut].sum(axis=0)]
-            alone = [np.stack([side & (model == k) for k in models]) for side in (groups[m] > cut, groups[m] <= cut)]
+            sides = [(counts[cut:, :, r].sum(axis=0), counts[:cut, :, r].sum(axis=0)) for r in rows]
             for c, (_, chance) in enumerate(cases):
                 y = luck < chance[:, None]
-                gaps, by_model = (shares(large, p, q, y) - shares(small, p, q, y) for large, small in (sides, alone))
-                low, high = np.percentile(gaps, [tail, 100 - tail], axis=1)
+                gaps = np.stack(
+                    [
+                        shares(large, p[r], q[r], y[r]) - shares(small, p[r], q[r], y[r])
+                        for (large, small), r in zip(sides, rows)
+                    ]
+                )  # model, score, the test itself and its resamples, simulated test
+                low, high = np.percentile(gaps[:, :, 1:].mean(axis=0), [tail, 100 - tail], axis=1)
                 for sign, end in ((1, low), (-1, high)):
-                    ahead[c, j] |= (sign * end > 0).all(axis=0) & (sign * by_model > 0).all(axis=(0, 1))
+                    ahead[c, j] |= (sign * end > 0).all(axis=0) & (sign * gaps[:, :, 0] > 0).all(axis=(0, 1))
 
     print(f"{len(df) // 2} questions: percent of {TESTS} simulated tests in which H holds,")
     print("and in which a side is clearly ahead for each measure")
-    print(f"{'true λ of the large vs the small side':<40}{'H':>7} |" + "".join(f"{m:>9}" for m in measures))
+    print(f"{'true λ of the large vs the small side':<48}{'H':>7} |" + "".join(f"{m:>9}" for m in measures))
     for (label, _), hits in zip(cases, ahead):
-        print(f"{label:<40}{100 * hits.any(axis=0).mean():7.1f} |" + "".join(f"{100 * h.mean():9.1f}" for h in hits))
+        print(f"{label:<48}{100 * hits.any(axis=0).mean():7.1f} |" + "".join(f"{100 * h.mean():9.1f}" for h in hits))
 
 
 if __name__ == "__main__":

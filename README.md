@@ -35,18 +35,19 @@ justified. SQ2 and SQ3 take the size out.
 
 **H: for at least one of the six measures, moves with large values and moves
 with small values capture different shares of the best possible improvement,
-when Haiku's and Opus's moves are put together.**
+averaged across Haiku and Opus.**
 
 For each measure, the moves of each model (Haiku 4.5 and Opus 4.5) are ranked
-within their source and cut into 4 groups. Then two comparisons each split both
-models' moves into a large side and a small side:
+within their source and cut into 4 groups. Then two comparisons each split a
+model's moves into a large side and a small side:
 
 - **Top quarter:** group 4 vs groups 1 to 3
 - **Top half:** groups 3 and 4 vs groups 1 and 2
 
-The gap is share(large side) − share(small side). A side is *clearly ahead* in
-a comparison only if, for both Brier and log loss, the gap's whole 98% bootstrap
-interval favors that side, and so does the gap within each model's own moves.
+A model's gap is share(large side) − share(small side), and the average gap is
+the mean of the two models' gaps. A side is *clearly ahead* in a comparison only
+if, for both Brier and log loss, the whole 98.5% bootstrap interval of the
+average gap favors that side, and so does each model's own gap.
 
 H holds if one side is clearly ahead in at least one comparison of at least one
 measure. Either side may be the one ahead, and H does not predict which. Each
@@ -54,13 +55,13 @@ measure then gets its own answer to the main question: large values mark the
 better justified moves, small values do, or there is no clear difference.
 
 Luck has 12 chances (six measures, two comparisons each), so the intervals are
-98% instead of 95%. In simulated tests without any difference, H then holds in
+98.5% instead of 95%. In simulated tests without any difference, H then holds in
 about 5% of them at most. No test compares the measures, so the answers are not
 a ranking. Everything else (q vs p overall, SQ1, SQ2 per group, SQ3) is an
 estimate with its interval. [DETAILS.md](DETAILS.md#hypothesis-h) gives the
 reasons and the power checks.
 
-H took this form on 2026-12-29, after the exploration run, so only the test run
+H took this form on 2026-12-30, after the exploration run, so only the test run
 can test it ([earlier forms](DETAILS.md#earlier-forms-of-h)).
 
 ## Stages
@@ -83,16 +84,16 @@ loss from 0.537 to 0.477 (+0.059 [−0.006, +0.177]). q beat p on 31 of the
 100. Cells are estimate [95% CI].
 
 **H's comparisons on the pilot** (the large side's share vs the small side's in
-%, then the gap in points [98% CI], rounded after subtracting)
+%, then the gap in points [98.5% CI], rounded after subtracting)
 
 | measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | 97 vs 0, +97 [−99, +100] | 97 vs 0, +97 [−83, +100] | 96 vs 0, +96 [−60, +100] | 97 vs 0, +97 [−20, +100] |
-| KL | 98 vs 0, +98 [−84, +100] | 98 vs 0, +98 [−42, +100] | 98 vs 0, +98 [−17, +100] | 98 vs 0, +98 [−3, +100] |
-| UR_B | 100 vs 25, +75 [−97, +100] | 100 vs 0, +100 [−54, +100] | 100 vs 0, +100 [−12, +100] | 100 vs 0, +100 [−9, +100] |
-| UR_L | 100 vs 28, +72 [−97, +100] | 100 vs 0, +100 [−55, +100] | 100 vs 0, +100 [−11, +100] | 100 vs 0, +100 [−8, +100] |
-| \|Z\| | 98 vs 0, +98 [−99, +100] | 99 vs 0, +99 [−67, +100] | 97 vs 0, +97 [−69, +100] | 97 vs 0, +97 [−32, +100] |
-| \|KO\| | 100 vs 0, +100 [−66, +100] | 100 vs 0, +100 [−40, +100] | 98 vs 0, +98 [−28, +100] | 97 vs 0, +97 [−26, +100] |
+| Δ² | 97 vs 0, +97 [−99, +100] | 97 vs 0, +97 [−92, +100] | 96 vs 0, +96 [−74, +100] | 97 vs 0, +97 [−27, +100] |
+| KL | 98 vs 0, +98 [−94, +100] | 98 vs 0, +98 [−52, +100] | 98 vs 0, +98 [−24, +100] | 98 vs 0, +98 [−7, +100] |
+| UR_B | 100 vs 25, +75 [−98, +100] | 100 vs 0, +100 [−68, +100] | 100 vs 0, +100 [−19, +100] | 100 vs 0, +100 [−13, +100] |
+| UR_L | 100 vs 28, +72 [−98, +100] | 100 vs 0, +100 [−67, +100] | 100 vs 0, +100 [−16, +100] | 100 vs 0, +100 [−11, +100] |
+| \|Z\| | 98 vs 0, +98 [−99, +100] | 99 vs 0, +99 [−81, +100] | 97 vs 0, +97 [−79, +100] | 97 vs 0, +97 [−42, +100] |
+| \|KO\| | 100 vs 0, +100 [−87, +100] | 100 vs 0, +100 [−49, +100] | 98 vs 0, +98 [−42, +100] | 97 vs 0, +97 [−36, +100] |
 
 Every large side captured at least 96% of the best possible improvement, and no
 small side more than 28%. But every interval includes 0, so no side is clearly
@@ -131,24 +132,25 @@ its current form after it. Cells are estimate [95% CI].
 | Brier improvement | +0.007 [−0.015, +0.032] | +0.012 [−0.006, +0.030] |
 | log loss improvement | +0.035 [−0.060, +0.162] | +0.026 [−0.023, +0.075] |
 
-**H on the exploration** (both models' moves together, cells as in the pilot
-table)
+**H on the exploration** (each side's share is the average of Haiku's and
+Opus's, cells as in the pilot table)
 
 | measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | 0 vs 96, −96 [−100, +6] | 12 vs 100, −88 [−100, +72] | 56 vs 96, −40 [−100, +25] | 64 vs 100, −36 [−100, +51] |
-| KL | 0 vs 97, −97 [−100, +5] | 7 vs 98, −92 [−100, +23] | 48 vs 90, −42 [−100, +25] | 58 vs 94, −37 [−100, +26] |
-| UR_B | 90 vs 53, +37 [−98, +100] | 9 vs 82, −73 [−100, +96] | 80 vs 52, +28 [−96, +100] | 15 vs 89, −74 [−100, +97] |
-| UR_L | 65 vs 69, −5 [−99, +100] | 0 vs 88, −88 [−100, +91] | 82 vs 49, +32 [−97, +100] | 21 vs 88, −66 [−100, +98] |
-| \|Z\| | 49 vs 85, −36 [−100, +89] | 66 vs 80, −14 [−100, +95] | 57 vs 99, −42 [−100, +94] | 68 vs 88, −20 [−100, +98] |
-| \|KO\| | 0 vs 100, −100 [−100, +36] | 24 vs 100, −76 [−100, +58] | 44 vs 97, −53 [−100, +72] | 56 vs 97, −42 [−100, +78] |
+| Δ² | 1 vs 94, −93 [−100, +14] | 14 vs 96, −83 [−100, +47] | 57 vs 80, −23 [−96, +53] | 62 vs 82, −20 [−98, +50] |
+| KL | 18 vs 97, −78 [−100, +13] | 12 vs 98, −86 [−100, +30] | 49 vs 87, −38 [−97, +42] | 57 vs 92, −35 [−98, +38] |
+| UR_B | 89 vs 51, +38 [−92, +98] | 32 vs 82, −50 [−99, +80] | 80 vs 44, +36 [−89, +99] | 28 vs 88, −60 [−99, +86] |
+| UR_L | 65 vs 68, −3 [−95, +95] | 23 vs 87, −64 [−99, +70] | 80 vs 45, +35 [−88, +99] | 22 vs 88, −66 [−99, +86] |
+| \|Z\| | 46 vs 85, −39 [−100, +74] | 63 vs 79, −16 [−100, +81] | 58 vs 72, −15 [−99, +83] | 65 vs 50, +15 [−98, +93] |
+| \|KO\| | 22 vs 100, −78 [−100, +42] | 26 vs 100, −74 [−100, +50] | 45 vs 90, −45 [−98, +54] | 52 vs 91, −39 [−98, +54] |
 
 H does not hold on this run: every interval includes 0, so no side is clearly
-ahead for any measure. Unlike on the pilot, the small side leads in 21 of the
+ahead for any measure. Unlike on the pilot, the small side leads in 20 of the
 24 gaps, so its moves were usually closer to the right size. But a run this
 small would miss most real differences
-([power](DETAILS.md#power-and-test-size)). Leaving out the 74 questions whose
-answer may have been public at the freeze, again no side is clearly ahead
+([power](DETAILS.md#power-and-test-size)). Again no side is clearly ahead
+without the 74 questions whose answer may have been public at the freeze, or
+with both models' moves pooled instead of averaged
 ([DETAILS.md](DETAILS.md#exploration-results)).
 
 - **SQ1:** the size measures' Pearson is near 0 (−0.12 to +0.21, except
@@ -204,7 +206,7 @@ decided by only 10 shared events.
    likelihood ratio |logit q − logit p|, so each pair gives the same results
    except SQ1's Pearson.
 7. **SQ1:** Pearson and Spearman correlation of each measure with each
-   improvement. All CIs are 95% percentile bootstrap intervals (98% for H,
+   improvement. All CIs are 95% percentile bootstrap intervals (98.5% for H,
    10,000 resamples) over **families**: dataset questions (acled, dbnomics,
    fred, wikipedia, yfinance) with the same source and resolution day share one
    deciding event, so they form one family. Each market question is its own.
@@ -212,10 +214,11 @@ decided by only 10 shared events.
    rank them within their own source, cut each source into 4 groups
    (1 = lowest), and pool group g across sources, so every group has the same
    source mix. Per group: *achieved* = mean improvement (A), and λ̂ and c\* (B).
-9. **H:** put both models' groups from step 8 together, compute the share of
-   each side of the two comparisons under both scores, and take large minus
-   small. Each gap gets a 98% family bootstrap interval, with the groups rebuilt
-   in each resample. Both models' forecasts on a question stay in one family.
+9. **H:** for each model, compute the share of each side of the two comparisons
+   under both scores, and take large minus small. Average the two models' gaps,
+   and give the average a 98.5% family bootstrap interval, with the groups
+   rebuilt in each resample. Both models' forecasts on a question stay in one
+   family.
 10. **SQ3:** hold out one source at a time. Mark group g "keep p" if its mean
     improvement on the other sources is below 0, and apply the marks to the
     held out source. D = mean score(always q) − score(rule), so D > 0 means
@@ -230,7 +233,7 @@ pip install -e ".[dev]"
 cp .env.example .env  # fill in ANTHROPIC_API_KEY and ASKNEWS_API_KEY
 python scripts/run_experiment.py --question-sets 2025-10-26 --max-questions 5  # smoke test; --help lists all flags
 python scripts/analyze_results.py data/results/run_<timestamp>.csv  # one model, writes run_<timestamp>_summary.json (~15 min)
-python scripts/analyze_results.py data/results/run_<haiku>.csv data/results/run_<opus>.csv  # H, writes run_<haiku>_both_models_summary.json (~5 min)
+python scripts/analyze_results.py data/results/run_<haiku>.csv data/results/run_<opus>.csv  # H, writes run_<haiku>_both_models_summary.json (~7 min)
 python scripts/audit_leakage.py  # offline: flag cached evidence dated after each freeze
 pytest -q
 ```

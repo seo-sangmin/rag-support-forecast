@@ -34,7 +34,7 @@ GROUPS = 4  # within-source groups per measure (SQ2, SQ3)
 C_STAR_CAP = 50.0  # c* is searched in [-cap, cap]. Reaching the cap means the best scale is infinite
 # H compares moves with large and small values of a measure in two ways. Groups above this one are the large side.
 H_COMPARISONS = {"top_quarter": 3, "top_half": 2}
-H_CONFIDENCE = 0.98  # of each gap's interval, so that luck alone rarely makes H hold (scripts/h_power.py)
+H_CONFIDENCE = 0.985  # of each gap's interval, so that luck alone rarely makes H hold (scripts/h_power.py)
 # Dataset questions sharing a source and resolution day are decided by one event (e.g.
 # one week's market), so they form one family for the bootstrap; market questions don't.
 DATASET_SOURCES = ("acled", "dbnomics", "fred", "wikipedia", "yfinance")
@@ -75,16 +75,16 @@ def in_group(fn, g):
     return stat
 
 
+def sides(fn, cut, m, s, p, q, y, model):
+    """Regroup within sources, then fn(groups above cut) and fn(the other groups) for each model (row)."""
+    large = within_source_groups(m, s, GROUPS) > cut
+    rows = [(large & (model == k), ~large & (model == k)) for k in np.unique(model)]
+    return np.array([[fn(p[r], q[r], y[r]) if r.any() else np.nan for r in pair] for pair in rows])
+
+
 def gap(fn, cut):
-    """Bootstrap statistic: regroup within sources, then fn(groups above cut) - fn(the other groups)."""
-
-    def stat(m, s, p, q, y):
-        large = within_source_groups(m, s, GROUPS) > cut
-        if large.all() or not large.any():
-            return float("nan")
-        return fn(p[large], q[large], y[large]) - fn(p[~large], q[~large], y[~large])
-
-    return stat
+    """Bootstrap statistic: the first side minus the second, averaged over the models."""
+    return lambda *cols: np.mean(sides(fn, cut, *cols) @ [1, -1])
 
 
 def families(df):
@@ -94,24 +94,31 @@ def families(df):
 
 
 def check_h(mv, ci_kwargs):
-    """H on the moved rows of one or more models put together, with groups built within each model and source."""
+    """H on the moved rows of one or more models, with groups built within each model and source."""
     p, q, y = (mv[c].to_numpy() for c in ("p_h", "p_he", "outcome"))
-    models, model = mv["model"].unique(), mv["model"].to_numpy()
+    model, models = pd.factorize(mv["model"])
     codes = pd.factorize(mv["model"] + "|" + mv["source"])[0]  # bootstrap_ci takes numbers, so these go in as codes
     result = {"runs": list(models), "share_gap_ci_confidence": H_CONFIDENCE, "holds": False}
+    h_ci = {**ci_kwargs, "confidence": H_CONFIDENCE}
     for m_name, m in shift_measures(p, q, LOG_LOSS_EPS).items():
-        groups, cols, result[m_name] = within_source_groups(m, codes, GROUPS), [m, codes, p, q, y], {}
+        cols, result[m_name] = [m, codes, p, q, y, model], {}
         for name, cut in H_COMPARISONS.items():
             scores = {}
             for score, fn in (("brier_share", brier_share), ("log_loss_share", log_loss_share)):
-                large, small = (fn(p[r], q[r], y[r]) for r in (groups > cut, groups <= cut))
+                by_model = sides(fn, cut, *cols)
+                large, small = by_model.mean(axis=0)
                 scores[score] = {
                     "large": large,
                     "small": small,
                     "gap": large - small,
-                    "gap_ci": list(bootstrap_ci(cols, gap(fn, cut), **{**ci_kwargs, "confidence": H_CONFIDENCE})),
-                    "gap_by_model": [gap(fn, cut)(*(c[model == k] for c in cols)) for k in models],
+                    "gap_ci": list(bootstrap_ci(cols, gap(fn, cut), **h_ci)),
+                    "gap_by_model": list(by_model @ [1, -1]),
                 }
+                if len(models) > 1:  # a check that does not decide H: both models' moves pooled, as if from one model
+                    pooled = [*cols[:-1], np.zeros(len(p))]
+                    large, small = sides(fn, cut, *pooled)[0]
+                    ci = list(bootstrap_ci(pooled, gap(fn, cut), **h_ci))
+                    scores[score]["pooled"] = {"large": large, "small": small, "gap": large - small, "gap_ci": ci}
             # A side is clearly ahead if, for both scores, the whole interval and each model's own gap favor it.
             signs = {np.sign(v) for s in scores.values() for v in (*s["gap_ci"], *s["gap_by_model"])}
             ahead = {1: "large", -1: "small"}.get(signs.pop()) if len(signs) == 1 else None
@@ -119,7 +126,7 @@ def check_h(mv, ci_kwargs):
             result["holds"] |= ahead is not None
         if len(models) == 1:  # the gaps in λ̂ and c*, which H compared until 2026-12-28 for one model at a time
             for score, fn in (("brier", lambda_hat), ("log_loss", c_star)):
-                hi, lo = (fn(p[r], q[r], y[r]) for r in (groups > 2, groups <= 2))
+                hi, lo = sides(fn, 2, *cols)[0]
                 ci = bootstrap_ci(cols, gap(fn, 2), **ci_kwargs)
                 result[m_name][score] = {"top_half": hi, "low_half": lo, "gap": hi - lo, "gap_ci": list(ci)}
     return result

@@ -10,18 +10,21 @@ behind them, in five parts:
    README's [Method](README.md#method) steps, in step order.
 3. [Pilot results](#pilot-results): the full tables and the limits.
 4. [Exploration results](#exploration-results): the full tables for both
-   models, H's comparisons without the questions that may have been settled
-   and for each model alone, all moves pooled, and notes on two odd answers.
+   models, H's comparisons in three other versions (without the questions that
+   may have been settled, for each model alone, and with both models' moves
+   pooled), λ̂ and c\* over all moves, and notes on two odd answers.
 5. [Earlier forms of H](#earlier-forms-of-h): what H compared until
-   2026-12-29, why that changed, and the tables of its first form.
+   2026-12-30, why that changed, and the tables of its first form.
 
 Terms such as λᵢ, λ̂, c\* and share are defined in the README's key terms.
 
 ## Hypothesis H
 
 H was drafted after the pilot and before the exploration run. After that run it
-changed twice: on 2026-12-28 from comparing λ̂ and c\* to comparing shares, and
-on 2026-12-29 to its current form (see
+changed three times. On 2026-12-28 it went from comparing λ̂ and c\* to
+comparing shares. On 2026-12-29 it became one claim about both models, with two
+comparisons and no fixed direction. On 2026-12-30 it went from pooling the two
+models' moves to averaging their shares (see
 [Earlier forms of H](#earlier-forms-of-h)). It is not preregistered yet (see
 [Stages](README.md#stages)).
 
@@ -29,14 +32,15 @@ on 2026-12-29 to its current form (see
 
 **Sides.** For each measure, each model's moves are cut into 4 groups within
 each source ([Method](README.md#method) step 8), and group 4 holds the largest
-values. Two comparisons then split both models' moves into two sides:
+values. Two comparisons then split each model's moves into two sides:
 
 | comparison | large side | small side |
 | --- | --- | --- |
 | top quarter | group 4 | groups 1 to 3 |
 | top half | groups 3 and 4 | groups 1 and 2 |
 
-Each side is pooled: its share is computed over all its moves at once.
+Each side is pooled within its model: its share is computed over all its moves
+at once.
 
 **Shares.** A side's share is the improvement its moves brought, divided by
 the improvement they would have brought with every move scaled by λ̂ (Brier) or
@@ -50,15 +54,15 @@ c\* (log loss). For Brier, λ̂ alone decides the share:
 | 2 | half the right size | 75% |
 | 5 | a fifth of the right size | 36% |
 
-**When a side is clearly ahead.** A gap is the large side's share minus the
-small side's, so it favors the large side when it is above 0 and the small side
-when it is below 0. Each comparison is checked like this:
+**When a side is clearly ahead.** A model's gap is its large side's share minus
+its small side's, so it favors the large side when it is above 0 and the small
+side when it is below 0. Each comparison is checked like this:
 
-1. Compute the gap for Brier and for log loss, and give each a 98% interval
-   from the family bootstrap.
-2. Compute the same two gaps from each model's moves alone, without intervals.
-3. One side is *clearly ahead* only if everything favors it: both whole
-   intervals, and both gaps of each model.
+1. Compute each model's gap, for Brier and for log loss.
+2. For each score, average the two models' gaps, and give the average a 98.5%
+   interval from the family bootstrap.
+3. One side is *clearly ahead* only if everything favors it: the whole interval
+   under both scores, and both gaps of each model.
 
 **When H holds.** H holds if one side is clearly ahead in at least one of the
 12 comparisons (two for each of six measures). Each measure then gets one of
@@ -71,9 +75,9 @@ three answers:
 
 If a measure's two comparisons favor opposite sides, both are reported.
 
-A side whose moves did not help has a share of 0%. So when neither side's moves
-helped, neither side is ahead, and a side can be clearly ahead only if its own
-moves did help. This holds inside every bootstrap resample too.
+A side whose moves did not help has a share of 0%. So when neither side of a
+model helped, that model's gap is 0 and favors no side. A side can therefore be
+clearly ahead only if its moves did help in both models.
 
 ### Why H has this form
 
@@ -128,17 +132,17 @@ falls most on the side with the noisier λ̂. For Δ², KL, |Z| and |KO| that is
 the small side, because its moves are small. Suppose the moves in every group
 were the right size, so that both sides deserve 100%. The average estimated
 Brier shares of these four measures would still differ (4,000 simulated sets of
-outcomes per run):
+outcomes per run, with the shares averaged where there are two models):
 
 | run | questions | top quarter vs the rest | top half vs the low half |
 | --- | --- | --- | --- |
 | Pilot (Haiku) | 100 | 96% vs 63 to 71% | 96% vs 47 to 57% |
-| Exploration (both models) | 297 | 98% vs 93 to 95% | 99% vs 79 to 85% |
-| Simulated test (both models) | 2,916 | 100% vs 99 to 100% | 100% vs 98 to 99% |
+| Exploration (both models) | 297 | 97% vs 89 to 93% | 98% vs 72 to 79% |
+| Simulated test (both models) | 2,916 | 100% vs 99% | 100% vs 95 to 98% |
 
 So on a small run, chance alone can put the large side ahead, and a gap should
-be read only with its interval. The rule for H is not fooled: with λ = 1 for
-all moves, H holds in none of 1,000 simulated tests with 297 questions.
+be read only with its interval. The rule for H is hardly fooled: with λ = 1 for
+all moves, H holds in 5 of 1,000 simulated tests with 297 questions.
 
 **Why two comparisons.**
 
@@ -146,36 +150,70 @@ all moves, H holds in none of 1,000 simulated tests with 297 questions.
    split each source at its median. They were fixed before the exploration run,
    but after the pilot, where λ̂ and c\* drop between groups 2 and 3 for five
    measures ([SQ2 table](#sq2-justification-by-group)).
-2. On the exploration, the line fell elsewhere. For Δ², with both models' moves
-   together, λ̂ is 1.03, 1.30, 1.22 and 0.44 in groups 1 to 4. So the moves in
-   the first three groups were about the right size or a little too small, and
-   only the top quarter's were far too large.
+2. On the exploration, the line fell elsewhere. Under Brier, the moves in Δ²'s
+   groups 1 to 3 have a share of 69 to 100% in both models, and those in group 4
+   of only 0% (Haiku) and 2% (Opus). So only the top quarter's moves were far
+   too large.
 3. The top half mixes groups 3 and 4, which blurs such a pattern. The top
    quarter blurs a pattern that starts at the median, because group 3 then sits
    on the wrong side.
 4. So H uses both. In simulated tests with 2,916 questions, the top quarter
    alone would find pattern B (see the [power table](#power-and-test-size)) in
-   14 to 59% of the tests, and the top half alone would find pattern C in 62 to
-   79%. Both together find them in 51 to 95% and 85 to 99%. This gives luck
-   more chances, and the 98% intervals make up for it (see
+   13 to 36% of the tests, and the top half alone would find pattern C in 43 to
+   75%. Both together find them in 68 to 91% and 83 to 99%. This gives luck
+   more chances, and the 98.5% intervals make up for it (see
    [Testing six measures](#testing-six-measures)).
 
-**Why both models' moves are put together.**
+**Why the two models' shares are averaged**, not computed over both models'
+moves pooled.
 
-1. The main question is about LLM updates in general, not about one model. So H
-   asks for a difference that both models share.
-2. More moves make each side's share steadier, so a real difference is easier
-   to find.
-3. A side's λ̂ is then the average of the two models' λ̂, weighted by their
-   movement (ΣΔ²). For example, over all moves of the exploration, Haiku's λ̂
-   is 0.59 and Opus's is 0.71. Haiku holds 60% of the movement, so together λ̂
-   is 0.64.
-4. The groups are still built within each model. Otherwise the model with the
-   larger moves would fill the large side, and H would compare models instead
-   of values.
-5. Both models forecast the same questions, so one outcome decides both of
-   their moves. That is why both stay in one family: the bootstrap then counts
-   them as one piece of luck, not two.
+1. The main question asks whether an LLM's own updates are justified, and a
+   share judges updates by their record. Haiku and Opus are two forecasters
+   with two records, so each gets its own share.
+2. If their moves were pooled, opposite mistakes would cancel. Suppose five of
+   ten similar questions come true, so that 50% is the right forecast:
+
+   | | p | q | it moved | it should have moved | λ̂ | Brier share |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | one model | 36% | 46% | 10 points | 14 points | 1.4 | 92% |
+   | the other | 44% | 54% | 10 points | 6 points | 0.6 | 56% |
+
+   Both models end 4 points away from 50%, and their average share is 74%.
+   Pooled, the share would be 100%. The moves add up to the right 20 points, so
+   no single scale for all of them would do better.
+3. The exploration may hold such a case. In the low half of Δ², λ̂ is 0.73 for
+   Haiku (too large) and 2.08 for Opus (too small), with Brier shares of 86% and
+   73%. Pooled, the share is 96%, which is higher than either.
+4. Averaged, both models count equally. Pooled, Haiku would count more, because
+   it holds 60% of the movement (ΣΔ²).
+5. The price is that each share rests on fewer moves, so chance lowers it more
+   (see above). The intervals are wider to make up for this. With 98%
+   intervals, luck would make H hold in up to 5.7% of simulated tests without
+   any difference (2,916 questions, 4,000 tests per case), and with 98.5% in up
+   to 4.3%.
+6. Neither way finds more in every case. This is how often H holds in 1,000
+   simulated tests with 2,916 questions. The patterns are explained under
+   [Power and test size](#power-and-test-size), and each range covers the six
+   measures that can carry a pattern:
+
+   | true pattern | shares averaged, 98.5% intervals | moves pooled, 98% intervals |
+   | --- | --- | --- |
+   | B | 68 to 91% | 51 to 95% |
+   | C | 83 to 99% | 85 to 99% |
+   | D | 40 to 62% | 49 to 64% |
+   | E | 55 to 92% | 0 to 7% |
+   | the halves of Δ² as on the exploration | 46% | 90% |
+
+   In E, the models miss in opposite ways, and pooling hides it. In the last
+   row, pooling finds more. But its gap there (−40 points) is larger than
+   Haiku's own (−39) and Opus's own (−7), because opposite mistakes cancel in
+   the low half (point 3).
+7. The [pooled gaps](#h-with-both-models-moves-pooled) are still reported, as a
+   check.
+
+Both models forecast the same questions, so one outcome decides both of their
+moves. That is why both stay in one family: the bootstrap then counts them as
+one piece of luck, not two.
 
 **Why each model must also point the same way.** Without this rule, one model
 could carry a result that the other contradicts. No interval is asked of a
@@ -186,7 +224,7 @@ a narrow sample, so H says nothing about other LLMs.
 whether its large values or its small values mark them, so either result would
 answer the main question. The runs so far disagree, too. On the pilot the large
 side was ahead in all 24 gaps, and on the exploration the small side was ahead
-in 21 of 24, all without a clear difference.
+in 20 of 24, all without a clear difference.
 
 **What was chosen when.** The exploration's outcomes had been seen before most
 of this was chosen, so only the test run can test H:
@@ -195,20 +233,21 @@ of this was chosen, so only the test run can test H:
 | --- | --- |
 | the halves, both scores must agree | after the pilot, before the exploration run |
 | shares instead of λ̂ and c\* | 2026-12-28, after the exploration run |
-| the top quarter, both models together, either direction, at least one of six measures, 98% intervals | 2026-12-29, after the exploration run |
+| the top quarter, both models, either direction, at least one of six measures | 2026-12-29, after the exploration run |
+| averaging the two models' shares instead of pooling their moves, 98.5% intervals | 2026-12-30, after the exploration run |
 
 ### Testing six measures
 
 - **Luck gets 12 chances.** H claims a difference for at least one measure, so
   luck in any of the 12 comparisons would be enough to make it hold.
 - **The intervals are stricter to make up for it.** With the usual 95%
-  intervals, luck would make H hold in up to 12% of simulated tests without any
-  difference (2,916 questions, 4,000 tests per case). With 98% it is at most
-  4.9%.
+  intervals, luck would make H hold in up to 16% of simulated tests without any
+  difference (2,916 questions, 4,000 tests per case). With 98.5% it is at most
+  4.3%.
 - **Asking for more never adds luck.** Both scores and both models must agree.
   Each of these conditions can only make H hold less often.
 - **Each measure's own answer.** The same intervals protect it too: any one
-  measure shows a clear difference by luck in at most 1.9% of those tests.
+  measure shows a clear difference by luck in at most 1.6% of those tests.
 - **Shared patterns.** Related measures rank the moves in similar ways, so a
   difference that follows one measure often shows up in others too. A clear
   difference for a measure does not show that this measure is its source.
@@ -222,7 +261,7 @@ of this was chosen, so only the test run can test H:
 *Power* is the chance that H holds when one measure really does tell better
 justified moves apart. `scripts/h_power.py` estimates it with simulated tests.
 
-**Four patterns.** In each, the values of one measure split both models' moves
+**Five patterns.** In each, the values of one measure split each model's moves
 into two sides with a different true λ (the Brier share is in brackets):
 
 | pattern | comparison | large side | small side |
@@ -231,14 +270,16 @@ into two sides with a different true λ (the Brier share is in brackets):
 | B | top half | λ = 1 (100%) | λ = 0.586 (50%) |
 | C | top quarter | λ = 0.5 (0%) | λ = 0.85 (97%) |
 | D | top quarter | λ = 0.6 (56%) | λ = 0.8 (94%) |
+| E | top half | λ = 1 (100%) | λ = 0.6 for Haiku (56%), 1.4 for Opus (92%) |
 
 - **A is the case that matters.** The large side's moves are the right size.
   The small side's moves carry no information, since keeping none of them would
   score best. This case was fixed after the pilot and before the exploration
   run, so no exploration outcome shaped it.
-- **B to D were added after the exploration run.** B is a weaker form of A. C
-  looks like the exploration's top quarter for Δ² (0 vs 96 under Brier), and D
-  is a weaker form of C.
+- **B to E were added after the exploration run.** B is a weaker form of A. C
+  looks like the exploration's top quarter for Δ² (1 vs 94 under Brier), and D
+  is a weaker form of C. In E, the two models miss in opposite ways on the
+  small side, as in the exploration's low half of Δ² (λ̂ 0.73 and 2.08).
 
 **How a test is simulated:**
 
@@ -250,8 +291,9 @@ into two sides with a different true λ (the Brier share is in brackets):
    while staying as close as possible to the models' average of p + λ(q − p).
 3. Draw every outcome from its chance. The outcomes of one dataset family are
    assumed to be correlated at 0.3.
-4. Check H as on real data: resample the families, rebuild the groups, and look
-   for a side that is clearly ahead, for all six measures.
+4. Check H as on real data: resample the families, rebuild the groups, average
+   the two models' gaps, and look for a side that is clearly ahead, for all six
+   measures.
 5. Repeat this for 1,000 tests. The power is the percent of them in which H
    holds.
 
@@ -259,49 +301,54 @@ into two sides with a different true λ (the Brier share is in brackets):
 
 | pattern | questions | Δ² | KL | UR_B | UR_L | \|Z\| | \|KO\| |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | 1,458 | 97 | 95 | 100 | 100 | 100 | 100 |
+| A | 1,458 | 99 | 98 | 100 | 100 | 100 | 100 |
 | A | 2,916 | 100 | 100 | 100 | 100 | 100 | 100 |
 | A | 3,996 | 100 | 100 | 100 | 100 | 100 | 100 |
-| B | 1,458 | 18 | 17 | 52 | 53 | 34 | 30 |
-| B | 2,916 | 53 | 51 | 93 | 95 | 76 | 71 |
-| B | 3,996 | 58 | 56 | 96 | 96 | 80 | 71 |
-| C | 1,458 | 47 | 44 | 73 | 79 | 61 | 52 |
-| C | 2,916 | 87 | 85 | 97 | 99 | 96 | 89 |
-| C | 3,996 | 92 | 90 | 99 | 99 | 99 | 94 |
-| D | 1,458 | 19 | 20 | 28 | 32 | 27 | 22 |
-| D | 2,916 | 49 | 49 | 59 | 64 | 61 | 54 |
-| D | 3,996 | 58 | 56 | 68 | 75 | 74 | 65 |
+| B | 1,458 | 34 | 33 | 45 | 48 | 45 | 43 |
+| B | 2,916 | 71 | 68 | 90 | 91 | 84 | 80 |
+| B | 3,996 | 74 | 75 | 92 | 93 | 84 | 80 |
+| C | 1,458 | 42 | 41 | 67 | 75 | 57 | 48 |
+| C | 2,916 | 84 | 83 | 97 | 99 | 95 | 88 |
+| C | 3,996 | 89 | 87 | 98 | 99 | 98 | 95 |
+| D | 1,458 | 16 | 16 | 26 | 29 | 23 | 18 |
+| D | 2,916 | 40 | 43 | 55 | 62 | 59 | 50 |
+| D | 3,996 | 51 | 52 | 62 | 70 | 69 | 63 |
+| E | 1,458 | 39 | 41 | 15 | 15 | 48 | 48 |
+| E | 2,916 | 81 | 82 | 55 | 57 | 92 | 92 |
+| E | 3,996 | 86 | 88 | 65 | 66 | 94 | 94 |
 
-- **A** is found almost always, even with half the planned questions (95 to
-  100% at 1,458).
-- **B and C** need the planned size. At 2,916 questions, H holds in 51 to 95%
-  (B) and 85 to 99% (C) of the tests. **D** is found in only 49 to 64%.
-- **More dataset questions help mostly with D.** The step from 2,916 to 3,996
-  adds only dataset questions, since new market questions run out at about
-  1,300. It adds about 8 to 13 points for D and at most 5 for B and C. Here
-  each copy has its own events. In the real test, more questions per source and
-  date would share events, so they would add less.
-- **The exploration run was too small to find B to D.** With 297 questions, H
+- **A** is found almost always, even with half the planned questions (98 to 100%
+  at 1,458).
+- **B, C and E** need the planned size. At 2,916 questions, H holds in 68 to 91%
+  (B), 83 to 99% (C) and 55 to 92% (E) of the tests. **D** is found in only
+  40 to 62%.
+- **More dataset questions help mostly with D and E.** The step from 2,916 to
+  3,996 adds only dataset questions, since new market questions run out at
+  about 1,300. It adds 7 to 13 points for D, 2 to 10 for E and at most 7 for B
+  and C. Here each copy has its own events. In the real test, more questions
+  per source and date would share events, so they would add less.
+- **The exploration run was too small to find B to E.** With 297 questions, H
   holds in at most 7% of the tests with these patterns. So finding no clear
   difference there says little.
 - **One measure's answer is harder to get than H.** H can also hold through a
-  related measure. With C carried by Δ², for example, H holds in 87% of the
-  tests at 2,916 questions, and Δ² itself has a clear difference in 77%.
-  With D, these are 49% and 19%.
+  related measure. With C carried by Δ², for example, H holds in 84% of the
+  tests at 2,916 questions, and Δ² itself has a clear difference in 69%.
+  With D, these are 40% and 13%.
 
 **Luck (%).** Here every group of every measure has the same true λ within a
 model, so there is no difference to find, and H holds only by luck:
 
 | true λ, Haiku and Opus | 1,458 questions | 2,916 questions | 3,996 questions |
 | --- | --- | --- | --- |
-| 1 and 1 | 0.7 | 0.4 | 1.0 |
-| 0.8 and 0.8 | 2.4 | 5.1 | 4.1 |
-| 0.7 and 0.7 | 4.0 | 4.9 | 4.7 |
-| 0.6 and 0.6 | 2.5 | 3.8 | 4.0 |
-| 0.5 and 0.9 | 2.8 | 3.8 | 3.5 |
+| 1 and 1 | 3.2 | 2.5 | 3.6 |
+| 0.8 and 0.8 | 2.2 | 5.7 | 4.1 |
+| 0.7 and 0.7 | 2.9 | 4.6 | 3.6 |
+| 0.6 and 0.6 | 2.1 | 2.8 | 3.7 |
+| 0.5 and 0.9 | 1.0 | 0.7 | 0.8 |
 
-So luck stays at about 5% or below. With 4,000 instead of 1,000 tests per case,
-the highest value at 2,916 questions is 4.9%, for λ = 0.7 in both models.
+So luck makes H hold in about 5% of the tests or fewer. With 4,000 instead of
+1,000 tests per case, the highest value at 2,916 questions is 4.3%, for
+λ = 0.75 in both models.
 
 **Assumptions.** The tables describe a test whose questions and moves look like
 the exploration's. The correlation of 0.3 matters little: with 0 or 0.6
@@ -314,7 +361,7 @@ test dates (see the
 To make these tables from the two models' runs:
 
 ```bash
-python scripts/h_power.py data/results/run_<haiku>.csv data/results/run_<opus>.csv  # 2,916 questions, 3 to 5 min
+python scripts/h_power.py data/results/run_<haiku>.csv data/results/run_<opus>.csv  # 2,916 questions, ~5 min
 ```
 
 `--copies` sets how often the market and the dataset questions are copied: 4 6
@@ -446,9 +493,11 @@ bootstrap uses seed 0.
 only H's check, under `hypothesis` in the summary JSON. `holds` says whether H
 holds. For each measure, `top_quarter` and `top_half` hold the two comparisons,
 and `clearly_ahead` is `large`, `small` or null (no clear difference). For each
-score (`brier_share`, `log_loss_share`) they give both sides' shares, the gap,
-its 98% interval and the gap within each model, in the order of `runs`. The
-counts `n`, `n_moved` and `n_dropped` then count forecasts, two per question.
+score (`brier_share`, `log_loss_share`) they give both sides' shares and their
+gap, averaged over the models, the gap's 98.5% interval, and each model's own
+gap in the order of `runs`. `pooled` gives the same with both models' moves
+pooled, a check that does not decide H. The counts `n`, `n_moved` and
+`n_dropped` then count forecasts, two per question.
 
 With one CSV, the summary holds every other result, plus the same check on that
 model alone. There, `brier` and `log_loss` also give the top half's and the low
@@ -597,11 +646,11 @@ q.
 (`data/results/run_20261120T025349Z.csv`) and Opus 4.5
 (`data/results/run_20261120T030940Z.csv`) from the same evidence. Each has its
 two summary files (`_summary.json` and `_drop_maybe_settled_summary.json`), and
-H's check of both models together has two more, named after Haiku's run
+H's check, which needs both models, has two more, named after Haiku's run
 (`_both_models_summary.json` and
 `_both_models_drop_maybe_settled_summary.json`). Haiku moved 243 forecasts and
 Opus 224. The README gives the baseline and H on all questions. Cells are
-estimate [95% CI], except that H's intervals are 98%.
+estimate [95% CI], except that H's intervals are 98.5%.
 
 ### H without the questions that may have been settled
 
@@ -609,53 +658,74 @@ The second value of H leaves out 74 questions: every ACLED question, and
 every market priced 0.05 or less or 0.95 or more at the freeze (see
 [Answers already public at the freeze](data/exploration/README.md#answers-already-public-at-the-freeze)).
 That leaves 223 questions, of which Haiku moved 193 and Opus 165. Cells give
-the large side's share vs the small side's in %, then the gap in points
-[98% CI], rounded after subtracting, for both models' moves together.
+the large side's share vs the small side's in %, both averaged over the two
+models, then the gap in points [98.5% CI], rounded after subtracting.
 
 | measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | 0 vs 99, −99 [−100, +28] | 18 vs 100, −82 [−100, +93] | 35 vs 100, −65 [−100, +57] | 55 vs 99, −43 [−100, +85] |
-| KL | 0 vs 99, −99 [−100, +25] | 0 vs 99, −99 [−100, +87] | 19 vs 94, −75 [−100, +39] | 46 vs 97, −50 [−100, +73] |
-| UR_B | 23 vs 57, −34 [−100, +98] | 0 vs 88, −88 [−100, +61] | 38 vs 58, −20 [−100, +100] | 0 vs 93, −93 [−100, +90] |
-| UR_L | 15 vs 59, −44 [−100, +95] | 0 vs 88, −88 [−100, +44] | 49 vs 50, −1 [−100, +100] | 0 vs 91, −91 [−100, +91] |
-| \|Z\| | 11 vs 85, −75 [−100, +92] | 50 vs 82, −33 [−100, +97] | 28 vs 100, −72 [−100, +93] | 53 vs 95, −41 [−100, +98] |
-| \|KO\| | 0 vs 99, −99 [−100, +75] | 32 vs 98, −66 [−100, +91] | 32 vs 99, −67 [−100, +83] | 52 vs 100, −48 [−100, +94] |
+| Δ² | 0 vs 99, −99 [−100, +36] | 23 vs 98, −76 [−100, +61] | 36 vs 95, −59 [−99, +52] | 49 vs 96, −47 [−99, +56] |
+| KL | 0 vs 99, −99 [−100, +35] | 7 vs 99, −92 [−100, +51] | 23 vs 92, −70 [−99, +46] | 41 vs 96, −55 [−99, +49] |
+| UR_B | 33 vs 50, −17 [−99, +83] | 0 vs 87, −87 [−100, +49] | 31 vs 45, −15 [−96, +98] | 0 vs 92, −92 [−100, +70] |
+| UR_L | 33 vs 51, −18 [−99, +68] | 0 vs 87, −87 [−100, +43] | 36 vs 45, −9 [−96, +98] | 0 vs 92, −92 [−100, +70] |
+| \|Z\| | 16 vs 85, −69 [−100, +76] | 34 vs 81, −46 [−100, +80] | 30 vs 99, −69 [−99, +83] | 42 vs 92, −50 [−99, +89] |
+| \|KO\| | 6 vs 99, −94 [−100, +55] | 23 vs 98, −75 [−100, +68] | 29 vs 42, −12 [−98, +59] | 37 vs 39, −3 [−97, +63] |
 
 H does not hold here either. The small side leads in all 24 gaps, but every
 interval includes 0.
 
 ### H for each model alone
 
-The same comparisons on all 297 questions, within each model's own moves. H
-does not ask for these intervals, only for the direction of each gap. Cells are
-as in the table above.
+The same comparisons on all 297 questions, within each model's own moves. The
+README's table shows the mean of the two models' shares. From the gaps here, H
+also uses the direction, but not the intervals. Cells are as in the table above,
+for one model.
 
 **Haiku 4.5**
 
 | measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | 0 vs 99, −99 [−100, +29] | 28 vs 99, −72 [−100, +97] | 48 vs 86, −39 [−100, +92] | 68 vs 76, −8 [−100, +97] |
-| KL | 0 vs 98, −98 [−100, +4] | 0 vs 99, −99 [−100, +68] | 32 vs 98, −66 [−100, +78] | 59 vs 99, −40 [−100, +88] |
-| UR_B | 94 vs 17, +76 [−98, +100] | 0 vs 83, −83 [−100, +99] | 79 vs 1, +77 [−93, +100] | 0 vs 90, −90 [−100, +99] |
-| UR_L | 60 vs 47, +12 [−99, +100] | 0 vs 90, −90 [−100, +99] | 86 vs 0, +86 [−90, +100] | 0 vs 87, −87 [−100, +99] |
-| \|Z\| | 20 vs 75, −55 [−100, +94] | 71 vs 65, +6 [−100, +99] | 52 vs 48, +4 [−100, +97] | 74 vs 0, +74 [−100, +100] |
-| \|KO\| | 0 vs 100, −100 [−100, +53] | 12 vs 100, −88 [−100, +79] | 40 vs 96, −56 [−100, +95] | 63 vs 98, −35 [−100, +99] |
+| Δ² | 0 vs 99, −99 [−100, +38] | 28 vs 99, −72 [−100, +98] | 48 vs 86, −39 [−100, +93] | 68 vs 76, −8 [−100, +98] |
+| KL | 0 vs 98, −98 [−100, +10] | 0 vs 99, −99 [−100, +79] | 32 vs 98, −66 [−100, +82] | 59 vs 99, −40 [−100, +92] |
+| UR_B | 94 vs 17, +76 [−98, +100] | 0 vs 83, −83 [−100, +100] | 79 vs 1, +77 [−95, +100] | 0 vs 90, −90 [−100, +100] |
+| UR_L | 60 vs 47, +12 [−99, +100] | 0 vs 90, −90 [−100, +99] | 86 vs 0, +86 [−93, +100] | 0 vs 87, −87 [−100, +100] |
+| \|Z\| | 20 vs 75, −55 [−100, +96] | 71 vs 65, +6 [−100, +100] | 52 vs 48, +4 [−100, +98] | 74 vs 0, +74 [−100, +100] |
+| \|KO\| | 0 vs 100, −100 [−100, +61] | 12 vs 100, −88 [−100, +85] | 40 vs 96, −56 [−100, +96] | 63 vs 98, −35 [−100, +99] |
 
 **Opus 4.5**
 
 | measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
 | --- | --- | --- | --- | --- |
-| Δ² | 2 vs 89, −86 [−100, +47] | 0 vs 94, −94 [−100, +52] | 66 vs 73, −7 [−98, +49] | 55 vs 88, −33 [−100, +65] |
-| KL | 37 vs 96, −59 [−100, +66] | 23 vs 97, −74 [−100, +68] | 66 vs 76, −10 [−99, +57] | 56 vs 85, −29 [−100, +79] |
+| Δ² | 2 vs 89, −86 [−100, +60] | 0 vs 94, −94 [−100, +61] | 66 vs 73, −7 [−98, +51] | 55 vs 88, −33 [−100, +77] |
+| KL | 37 vs 96, −59 [−100, +80] | 23 vs 97, −74 [−100, +77] | 66 vs 76, −10 [−99, +70] | 56 vs 85, −29 [−100, +85] |
 | UR_B | 84 vs 84, +1 [−100, +100] | 63 vs 81, −17 [−100, +100] | 81 vs 86, −5 [−100, +100] | 56 vs 87, −31 [−100, +100] |
-| UR_L | 71 vs 88, −17 [−100, +100] | 46 vs 84, −38 [−100, +99] | 74 vs 90, −16 [−100, +100] | 45 vs 90, −45 [−100, +99] |
-| \|Z\| | 72 vs 95, −23 [−100, +99] | 55 vs 93, −38 [−100, +97] | 63 vs 96, −33 [−100, +99] | 56 vs 100, −44 [−100, +98] |
-| \|KO\| | 44 vs 100, −56 [−100, +92] | 39 vs 100, −61 [−100, +95] | 49 vs 85, −35 [−100, +41] | 40 vs 84, −44 [−100, +60] |
+| UR_L | 71 vs 88, −17 [−100, +100] | 46 vs 84, −38 [−100, +100] | 74 vs 90, −16 [−100, +100] | 45 vs 90, −45 [−100, +100] |
+| \|Z\| | 72 vs 95, −23 [−100, +99] | 55 vs 93, −38 [−100, +99] | 63 vs 96, −33 [−100, +99] | 56 vs 100, −44 [−100, +99] |
+| \|KO\| | 44 vs 100, −56 [−100, +96] | 39 vs 100, −61 [−100, +97] | 49 vs 85, −35 [−100, +50] | 40 vs 84, −44 [−100, +71] |
 
 Every interval includes 0, so no side is clearly ahead for either model alone.
 The small side leads in 20 of the 24 top quarter gaps and in 20 of the 24 top
 half gaps. For Δ², KL and |KO|, both models point to the small side in every
 gap.
+
+### H with both models' moves pooled
+
+This check computes each side's share over both models' moves at once, as if one
+model had made them all. H does not use these gaps (see
+[Why H has this form](#why-h-has-this-form)). Cells are as in the tables above,
+for all 297 questions.
+
+| measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
+| --- | --- | --- | --- | --- |
+| Δ² | 0 vs 96, −96 [−100, +8] | 12 vs 100, −88 [−100, +77] | 56 vs 96, −40 [−100, +27] | 64 vs 100, −36 [−100, +61] |
+| KL | 0 vs 97, −97 [−100, +7] | 7 vs 98, −92 [−100, +36] | 48 vs 90, −42 [−100, +27] | 58 vs 94, −37 [−100, +29] |
+| UR_B | 90 vs 53, +37 [−99, +100] | 9 vs 82, −73 [−100, +98] | 80 vs 52, +28 [−98, +100] | 15 vs 89, −74 [−100, +98] |
+| UR_L | 65 vs 69, −5 [−99, +100] | 0 vs 88, −88 [−100, +95] | 82 vs 49, +32 [−98, +100] | 21 vs 88, −66 [−100, +99] |
+| \|Z\| | 49 vs 85, −36 [−100, +91] | 66 vs 80, −14 [−100, +97] | 57 vs 99, −42 [−100, +95] | 68 vs 88, −20 [−100, +99] |
+| \|KO\| | 0 vs 100, −100 [−100, +51] | 24 vs 100, −76 [−100, +68] | 44 vs 97, −53 [−100, +79] | 56 vs 97, −42 [−100, +85] |
+
+No side is clearly ahead here either, because every interval includes 0. The
+small side leads in 21 of the 24 gaps, and 23 of the 24 point the same way as
+the averaged gaps.
 
 ### All moves pooled, and the top halves
 
@@ -794,8 +864,8 @@ Each measure's 4 within source groups (1 = lowest, 4 = top), as in the
   interval including 0).
 - **Groups 1 and 2.** Their λ̂ is positive in 23 of the 24 cells, and for
   Opus often above 1 (moves too small), where the pilot's was negative in
-  11 of 12. Pooled, the small side was usually closer to the right size than
-  the large side ([H for each model alone](#h-for-each-model-alone)).
+  11 of 12. Taken as one side, these two groups were usually closer to the right
+  size than groups 3 and 4 ([H for each model alone](#h-for-each-model-alone)).
 - **Movement.** The low half holds 6 to 15% of the movement (ΣΔ²) for the
   size measures (pilot 2 to 7%) and about half for UR_B and UR_L (pilot
   13%). No c\* interval in these tables reaches the ±50 cap.
@@ -883,17 +953,28 @@ and it passed only if the top half was ahead.
   pattern that sits only in the top quarter, and each check used only one
   model's moves (see [Why H has this form](#why-h-has-this-form)).
 
+**Third form, 2026-12-29 to 2026-12-30.** H already made its current claim for
+both models, with two comparisons and either direction. But it computed each
+side's share over both models' moves pooled, with 98% intervals.
+
+- **What it found.** On the exploration run, no side was clearly ahead for any
+  measure. Its gaps are now in
+  [H with both models' moves pooled](#h-with-both-models-moves-pooled), there
+  with 98.5% intervals.
+- **Why it changed.** When the moves are pooled, opposite mistakes of the two
+  models cancel (see [Why H has this form](#why-h-has-this-form)).
+
 **Why only the test run can test H.** These reasons lie in what a share means
 and in what H should answer. But the exploration's outcomes had been seen by
 then, so neither the pilot nor the exploration run can test the current form.
 Only the test run can, after the preregistration has fixed H. On the pilot and
 the exploration run, H holds in none of its forms: the first two passed for no
-measure, and in the current one no side is clearly ahead.
+measure, and in the last two no side is clearly ahead.
 
 **Tables of the first form.** Each gap is the top half minus the low half
 [95% CI]. The second form's gaps are now the top half columns of
 [H for each model alone](#h-for-each-model-alone) and of the README's
-[pilot table](README.md#pilot-results-exploratory), there with 98% intervals.
+[pilot table](README.md#pilot-results-exploratory), there with 98.5% intervals.
 
 **Pilot**
 

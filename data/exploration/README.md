@@ -85,8 +85,8 @@ freeze date, not by model.
 
 The final files are `data/results/run_20261120T025349Z.csv` (Haiku 4.5) and
 `data/results/run_20261120T030940Z.csv` (Opus 4.5), each with its two summary
-files (`_summary.json` and `_drop_maybe_settled_summary.json`). H's check of
-both models together has two more, which start with Haiku's file name
+files (`_summary.json` and `_drop_maybe_settled_summary.json`). H's check,
+which needs both models, has two more, which start with Haiku's file name
 (`_both_models_summary.json` and
 `_both_models_drop_maybe_settled_summary.json`). The README summarizes the
 results under
@@ -99,7 +99,7 @@ A question can be settled before its freeze. In the pilot, San Diego FC had
 clinched its playoff berth before the freeze (see
 [DETAILS.md](../../DETAILS.md#pilot-results)). No test question is checked
 by hand. Instead, `scripts/analyze_results.py` is run twice on each results
-file, and twice on both models' files together, once as usual and once with
+file, and twice with both models' files, once as usual and once with
 `--drop-maybe-settled`. The second run writes its own summary file ending in
 `_drop_maybe_settled_summary.json` and leaves out two kinds of questions:
 
