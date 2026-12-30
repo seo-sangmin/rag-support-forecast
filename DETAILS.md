@@ -145,7 +145,7 @@ all moves, H holds in none of 1,000 simulated tests with 297 questions.
 1. The halves are the default line between large and small values, because they
    split each source at its median. They were fixed before the exploration run,
    but after the pilot, where λ̂ and c\* drop between groups 2 and 3 for five
-   measures ([SQ2 table](#sq2-right-size-by-group)).
+   measures ([SQ2 table](#sq2-justification-by-group)).
 2. On the exploration, the line fell elsewhere. For Δ², with both models' moves
    together, λ̂ is 1.03, 1.30, 1.22 and 0.44 in groups 1 to 4. So the moves in
    the first three groups were about the right size or a little too small, and
@@ -494,7 +494,7 @@ As a sensitivity check, the mean Brier improvement was +0.0222 across all
 - The uncertainty reductions (UR_B, UR_L) are positive on both, almost
   entirely through questions that resolved NO.
 
-### SQ2: right size by group
+### SQ2: justification by group
 
 Each measure's 4 within source groups (1 = lowest, 4 = top). *achieved* is
 the mean improvement, and *share* is defined under [Step 8](#step-8-sq2).
@@ -727,7 +727,7 @@ Top halves (point estimates, since the JSON gives intervals only for the gaps):
 ### SQ2 on the exploration
 
 Each measure's 4 within source groups (1 = lowest, 4 = top), as in the
-[pilot table](#sq2-right-size-by-group).
+[pilot table](#sq2-justification-by-group).
 
 **Haiku 4.5**
 

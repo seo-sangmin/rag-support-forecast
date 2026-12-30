@@ -11,7 +11,7 @@ when and why retrieved evidence helps. On binary questions from
 | sub-question | asks |
 | --- | --- |
 | **SQ1 Prediction** | How strongly is each measure associated with the realized Brier and log-loss improvement? |
-| **SQ2 Right size** | Within one source, for shifts grouped by measure value: (A) does q beat p, and (B) were the moves the right size? |
+| **SQ2 Justification** | Within one source, for shifts grouped by measure value: (A) does q beat p, and (B) were the moves the right size? |
 | **SQ3 Decision** | On a source it has never seen, does "keep p in the measure groups where q did worse on the other sources" beat always using q? |
 
 **Key terms.** Let Δ = q − p and let y be the outcome (1 or 0). For one
@@ -23,7 +23,8 @@ scored best: 1 = right size, < 1 = too large, > 1 = too small. The group's
 **share** is the improvement its moves brought, divided by the improvement
 they would have brought at that best scale. It is 100% when the moves were the
 right size, falls when they were too large or too small, and is 0% when they
-did not help.
+did not help. This repo calls one group's moves *better justified* than
+another's when their share is higher.
 
 A question's improvement is (size of the move) × (λᵢ − break-even), with size
 2Δ² for Brier and Δ·Δlogit for log loss. So any measure that grows with move
