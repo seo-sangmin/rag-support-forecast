@@ -54,12 +54,14 @@ measure. Either side may be the one ahead, and H does not predict which. Each
 measure then gets its own answer to the main question: large values mark the
 better justified moves, small values do, or there is no clear difference.
 
-Luck has 12 chances (six measures, two comparisons each), so the intervals are
-98.5% instead of 95%. In simulated tests without any difference, H then holds in
-about 5% of them at most. No test compares the measures, so the answers are not
-a ranking. Everything else (q vs p overall, SQ1, SQ2 per group, SQ3) is an
-estimate with its interval. [DETAILS.md](DETAILS.md#hypothesis-h) gives the
-reasons and the power checks.
+H has 12 chances to pass (six measures, two comparisons each), so the intervals
+are 98.5% instead of 95%. We checked how often H passes when the two sides
+have equal true Brier shares in each model. Log loss shares can still differ,
+but H requires a difference under both scores. At 2,916 questions, the
+highest observed false positive rate across [six simulated cases](DETAILS.md#power-and-test-size)
+was 4.0% (4,000 tests per case). No test ranks the measures against each
+other. Everything else (q vs p overall, SQ1, SQ2 per group, SQ3) is an estimate
+with its interval. [DETAILS.md](DETAILS.md#hypothesis-h) explains the design.
 
 H took this form on 2026-12-30, after the exploration run, so only the test run
 can test it ([earlier forms](DETAILS.md#earlier-forms-of-h)).
@@ -212,8 +214,8 @@ decided by only 10 shared events.
    deciding event, so they form one family. Each market question is its own.
 8. **SQ2:** use the questions whose forecast moved (Δ ≠ 0). For each measure,
    rank them within their own source, cut each source into 4 groups
-   (1 = lowest), and pool group g across sources, so every group has the same
-   source mix. Per group: *achieved* = mean improvement (A), and λ̂ and c\* (B).
+   (1 = lowest), and pool group g across sources. This helps balance the source
+   mix across groups. Per group: *achieved* = mean improvement (A), and λ̂ and c\* (B).
 9. **H:** for each model, compute the share of each side of the two comparisons
    under both scores, and take large minus small. Average the two models' gaps,
    and give the average a 98.5% family bootstrap interval, with the groups
@@ -237,6 +239,12 @@ python scripts/analyze_results.py data/results/run_<haiku>.csv data/results/run_
 python scripts/audit_leakage.py  # offline: flag cached evidence dated after each freeze
 pytest -q
 ```
+
+For H and the power simulations, give each model's CSV a distinct filename.
+Both files must contain the same questions, each identified by
+`(id, source, freeze_datetime)` and listed once. Row order can differ.
+Outcomes and resolution dates must agree, and each model must have at least
+one moved forecast after exclusions.
 
 `run_experiment.py --random --seed N` samples questions, and
 `--resume-from <csv>` adds questions to an earlier run. To keep the pilot out

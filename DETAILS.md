@@ -42,6 +42,10 @@ values. Two comparisons then split each model's moves into two sides:
 Each side is pooled within its model: its share is computed over all its moves
 at once.
 
+A forecast may rightly stay at 30% or miss a warranted change to 70%. Multiplying
+a zero move by any factor still gives zero, so neither λ̂ nor the share can
+distinguish these cases. H therefore compares only forecasts that changed.
+
 **Shares.** A side's share is the improvement its moves brought, divided by
 the improvement they would have brought with every move scaled by λ̂ (Brier) or
 c\* (log loss). For Brier, λ̂ alone decides the share:
@@ -56,9 +60,10 @@ c\* (log loss). For Brier, λ̂ alone decides the share:
 | 2 | half the right size | 75% |
 | 5 | a fifth of the right size | 36% |
 
-λ̂ is the right size divided by the actual size. At ½, moves end as far past
-the right place as they began before it, so they bring no improvement, and
-below ½ they make the forecasts worse.
+λ̂ is the factor that gives the group its best Brier score when applied to
+every move. At ½, halving the moves would have scored best, so the original
+moves were twice that size. The group as a whole then scores the same as
+keeping the prior forecasts. Below ½ it scores worse.
 
 **When a side is clearly ahead.** A model's gap is its large side's share minus
 its small side's, so it favors the large side when it is above 0 and the small
@@ -132,7 +137,7 @@ hypothesis, and everything else is an
 3. With 0%, all moves that did not help count as equally unjustified. The price
    is that H cannot tell moves that hurt a little from moves that hurt a lot.
 
-**Chance lowers an estimated share.** A share is highest at λ̂ = 1. So when
+**Chance can lower an estimated share.** A share is highest at λ̂ = 1. So when
 luck pushes λ̂ away from 1, in either direction, the estimated share falls. It
 falls most on the side with the noisier λ̂. For Δ², KL, |Z| and |KO| that is
 the small side, because its moves are small. Suppose the moves in every group
@@ -192,11 +197,10 @@ moves pooled.
    73%. Pooled, the share is 96%, which is higher than either.
 4. Averaged, both models count equally. Pooled, Haiku would count more, because
    it holds 60% of the movement (ΣΔ²).
-5. The price is that each share rests on fewer moves, so chance lowers it more
-   (see above). The intervals are wider to make up for this. With 98%
-   intervals, luck would make H hold in up to 5.7% of simulated tests without
-   any difference (2,916 questions, 4,000 tests per case), and with 98.5% in up
-   to 4.3%.
+5. Each share rests on fewer moves, so chance lowers it more (see above).
+   In the six [simulated cases with equal Brier shares](#power-and-test-size),
+   widening the intervals from 98% to 98.5% reduced the highest observed
+   false positive rate from 5.4% to 4.0%.
 6. Neither way finds more in every case. This is how often H holds in 1,000
    simulated tests with 2,916 questions. The patterns are explained under
    [Power and test size](#power-and-test-size), and each range covers the six
@@ -246,14 +250,14 @@ of this was chosen, so only the test run can test H:
 
 - **Luck gets 12 chances.** H claims a difference for at least one measure, so
   luck in any of the 12 comparisons would be enough to make it hold.
-- **The intervals are stricter to make up for it.** With the usual 95%
-  intervals, luck would make H hold in up to 16% of simulated tests without any
-  difference (2,916 questions, 4,000 tests per case). With 98.5% it is at most
-  4.3%.
+- **Wider intervals make H harder to pass.** We simulated six cases where
+  both sides have equal true Brier shares in each model (2,916 questions,
+  4,000 tests per case). The highest observed false positive rate was 18.1%
+  with 95% intervals and 4.0% with 98.5% intervals.
 - **Asking for more never adds luck.** Both scores and both models must agree.
   Each of these conditions can only make H hold less often.
-- **Each measure's own answer.** The same intervals protect it too: any one
-  measure shows a clear difference by luck in at most 1.6% of those tests.
+- **Each measure's own answer.** With 98.5% intervals, the highest observed
+  false positive rate for any individual measure was 1.7%.
 - **Shared patterns.** Related measures rank the moves in similar ways, so a
   difference that follows one measure often shows up in others too. A clear
   difference for a measure does not show that this measure is its source.
@@ -292,14 +296,17 @@ into two sides with a different true λ (the Brier share is in brackets):
 1. Take both models' forecasts p and q from the exploration run, and copy its
    162 market and 135 dataset questions until the test has the wanted size.
    Each copy has its own events.
-2. Give every question a chance that y = 1, the same for both models. The
-   chances are chosen so that each side has exactly its true λ in each model,
-   while staying as close as possible to the models' average of p + λ(q − p).
-3. Draw every outcome from its chance. The outcomes of one dataset family are
-   assumed to be correlated at 0.3.
-4. Check H as on real data: resample the families, rebuild the groups, average
-   the two models' gaps, and look for a side that is clearly ahead, for all six
-   measures.
+2. Give every question a chance that y = 1, the same for both models.
+   Fit the chances to each side's target λ in each model, keeping them
+   close to the models' average of p + λ(q − p).
+3. Draw each outcome using its assigned chance. The random normal variables
+   used to draw outcomes in one dataset family have correlation 0.3. The
+   resulting binary outcomes can have a different correlation.
+4. Resample the families, rebuild the groups, average the two models' gaps
+   and check all six measures. To save time, the simulation uses 1,000
+   bootstrap resamples per test and tries a grid of log odds scales. The
+   analysis of real data uses 10,000 resamples and fits the best scale
+   continuously.
 5. Repeat this for 1,000 tests. The power is the percent of them in which H
    holds.
 
@@ -341,10 +348,13 @@ into two sides with a different true λ (the Brier share is in brackets):
   tests at 2,916 questions, and Δ² itself has a clear difference in 69%.
   With D, these are 40% and 13%.
 
-**Luck (%).** Here every group of every measure has the same true λ within a
-model, so there is no difference to find, and H holds only by luck:
+**False positives (%).** To give both sides equal Brier shares, the simulation
+sets the same target λ on both sides of every comparison within each model.
+Log loss shares can still differ because log loss rescales moves in log odds.
+Since H requires both scores to agree, a pass counts as a false positive
+here. The table uses 1,000 tests per case.
 
-| true λ, Haiku and Opus | 1,458 questions | 2,916 questions | 3,996 questions |
+| target λ, Haiku and Opus | 1,458 questions | 2,916 questions | 3,996 questions |
 | --- | --- | --- | --- |
 | 1 and 1 | 3.2 | 2.5 | 3.6 |
 | 0.8 and 0.8 | 2.2 | 5.7 | 4.1 |
@@ -352,22 +362,41 @@ model, so there is no difference to find, and H holds only by luck:
 | 0.6 and 0.6 | 2.1 | 2.8 | 3.7 |
 | 0.5 and 0.9 | 1.0 | 0.7 | 0.8 |
 
-So luck makes H hold in about 5% of the tests or fewer. With 4,000 instead of
-1,000 tests per case, the highest value at 2,916 questions is 4.3%, for
-λ = 0.75 in both models.
+**Choosing the interval.** At 2,916 questions, we repeated the check with
+4,000 tests per case and added λ = 0.75 in both models. In all six cases,
+the fitted Brier shares on the two sides differed by less than 0.003
+percentage points in each model. Each column gives the percentage of the
+same simulated tests in which H passed.
+
+| target λ, Haiku and Opus | 95% intervals | 98% intervals | 98.5% intervals |
+| --- | --- | --- | --- |
+| 1 and 1 | 18.1 | 5.3 | 4.0 |
+| 0.8 and 0.8 | 13.5 | 5.4 | 4.0 |
+| 0.75 and 0.75 | 13.4 | 5.2 | 3.8 |
+| 0.7 and 0.7 | 13.2 | 5.2 | 3.9 |
+| 0.6 and 0.6 | 9.9 | 3.6 | 2.9 |
+| 0.5 and 0.9 | 3.8 | 1.1 | 0.6 |
+
+At 98.5% confidence, the highest observed rate was 4.0%. This estimate
+depends on the simulated cases and the random draws. It gives no general
+guarantee that the false positive rate will stay below 5%.
 
 **Assumptions.** The tables describe a test whose questions and moves look like
-the exploration's. The correlation of 0.3 matters little: with 0 or 0.6
-instead, no number at 2,916 questions changes by more than 3 points, because
-dataset questions hold only about 15% of the movement (ΣΔ²).
+the exploration's. In the original 1,000 tests per case, changing the
+correlation of the normal draws from 0.3 to 0 or 0.6 changed the results at
+2,916 questions by at most 3 percentage points. Dataset questions hold only
+about 15% of the movement (ΣΔ²).
 
 **Not fixed yet: the test size.** The preregistration fixes it as a number of
 test dates (see the
 [planned test](data/exploration/README.md#what-it-decides-before-the-preregistration)).
-To make these tables from the two models' runs:
+Run these commands from the repository root. The first reproduces the
+1,000 tests per case at 2,916 questions. The second reproduces the interval
+comparison above. Both use seed 0.
 
 ```bash
-python scripts/h_power.py data/results/run_<haiku>.csv data/results/run_<opus>.csv  # 2,916 questions, ~5 min
+python scripts/h_power.py data/results/run_20261120T025349Z.csv data/results/run_20261120T030940Z.csv
+python scripts/h_power.py data/results/run_20261120T025349Z.csv data/results/run_20261120T030940Z.csv --check-null
 ```
 
 `--copies` sets how often the market and the dataset questions are copied: 4 6
@@ -491,7 +520,8 @@ bootstrap uses seed 0.
   includes it gives the same value.
 - **Groups rebuilt in each resample.** Each resample ranks and groups its
   questions again, so the intervals include the uncertainty in which question
-  lands in which group.
+  lands in which group. If a resample misses every move from one model,
+  we cannot average the two models' gaps, so we omit it from the joint interval.
 
 ### Step 9: H
 
@@ -630,9 +660,9 @@ q.
   intervals slightly too narrow. There are only a few such groups.
 - **Question mix.** Results describe ForecastBench's mix of questions and
   may not carry over to other kinds. Ranking within each source (Method
-  step 8) gives every group the same source mix, which protects comparisons
-  inside the sample but says nothing about other questions. Two features
-  stand out:
+  step 8) helps balance the number of questions from each source across groups.
+  Ties and small samples can leave unequal counts, and larger moves carry more
+  weight in λ̂. Two features stand out:
   1. 245 of the 348 questions (70%) come from the five dataset sources,
      whose questions follow a few fixed templates, such as whether a
      weather station will be warmer on one date than on another.

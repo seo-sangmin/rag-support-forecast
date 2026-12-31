@@ -112,8 +112,8 @@ def log_share(p, q, y, eps: float = 1e-6, cap: float = 50.0) -> float:
 def within_source_groups(measure, source, k: int = 4) -> np.ndarray:
     """Group 1..k per row: rank by measure within the row's own source, cut each source into k parts.
 
-    Pooling group g across sources gives every group the same source mix. Tied
-    measure values share a group.
+    Ranking within each source helps balance the source mix across groups.
+    Tied measure values share a group.
     """
     measure, source = np.asarray(measure, dtype=float), np.asarray(source)
     groups = np.empty(len(measure), dtype=int)

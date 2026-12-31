@@ -1,7 +1,7 @@
 """How often H holds in simulated tests, built from the p and q of two models' results CSVs.
 
-A simulated test copies the runs' questions, each copy with its own events, and draws new outcomes in which
-the large and the small values of one measure have different true λ. H is then checked as in
+A simulated test copies the runs' questions, each copy with its own events, and draws new outcomes
+with either different or equal target λ on the two sides. H is then checked as in
 analyze_results.py: the two models' shares averaged, families resampled and groups rebuilt.
 DETAILS.md ("Power and test size") explains the cases.
 """
@@ -24,10 +24,10 @@ PATTERNS = (
     ("top_quarter", (0.6, 0.6), (0.8, 0.8)),
     ("top_half", (1, 1), (0.6, 1.4)),
 )
-# True λ of each model, the same for all its moves, so that H can hold only by luck.
-NO_DIFFERENCE = ((1, 1), (0.8, 0.8), (0.7, 0.7), (0.6, 0.6), (0.5, 0.9))
-FAMILY_CORR = 0.3  # assumed correlation between the outcomes of one dataset family
-TESTS, RESAMPLES = 1000, 1000  # simulated tests per case, bootstrap resamples per test
+# Constant λ within each model gives equal Brier shares. Log loss shares can still differ.
+EQUAL_BRIER = ((1, 1), (0.8, 0.8), (0.7, 0.7), (0.6, 0.6), (0.5, 0.9))
+FAMILY_CORR = 0.3  # correlation between the normal draws for different questions in a dataset family
+RESAMPLES = 1000  # bootstrap resamples per simulated test
 # Scales tried for c*. Moves that help have c* above 0, and moves that do not help have share 0 anyway.
 SCALES = np.r_[np.arange(60) / 20, np.geomspace(3, ar.C_STAR_CAP, 30)]
 
@@ -54,8 +54,8 @@ def shares(counts, p, q, y):
 def true_chances(lam, parts, question, p, d):
     """The chance that y = 1 for each move, the same for both models' moves on a question.
 
-    It stays as close as possible to the models' average of p + λ(q - p) while every part has exactly its λ,
-    that is, the sum of d * (chance - p) over the part is λ times its sum of d ** 2.
+    The fit targets each part's λ while staying close to the models' average of p + λ(q - p).
+    The target is sum(d * (chance - p)) = λ * sum(d ** 2) over the part.
     """
     start = np.bincount(question, p + lam * d) / np.bincount(question)
     size = np.array([(d[r] ** 2).sum() for r in parts])
@@ -75,12 +75,22 @@ def main() -> None:
         default=(8, 12),
         help="Copies of the runs' market questions and of their dataset questions in a simulated test.",
     )
+    parser.add_argument(
+        "--check-null", action="store_true",
+        help="Run 4,000 tests per equal Brier share case, including λ = 0.75, at 95%%, 98%% and H's confidence level.",
+    )
     args = parser.parse_args()
+    if args.check_null:
+        tests, levels = 4000, (0.95, 0.98, ar.H_CONFIDENCE)
+        patterns, equal_cases = (), EQUAL_BRIER + ((0.75, 0.75),)
+    else:
+        tests, levels = 1000, (ar.H_CONFIDENCE,)
+        patterns, equal_cases = PATTERNS, EQUAL_BRIER
     df = ar.read_runs(args.csv)
     df = df.assign(family=ar.families(df), question=df.groupby(["source", "freeze_datetime", "id"]).ngroup())
     df = df.loc[df.index.repeat(np.where(df["source"].isin(ar.DATASET_SOURCES), args.copies[1], args.copies[0]))]
     df = df.assign(copy=df.groupby(level=0).cumcount())
-    mv = df[df["p_he"] != df["p_h"]]
+    mv = df[ar.moved_mask(df)]
     p, q, model = (mv[c].to_numpy() for c in ("p_h", "p_he", "model"))
     d, src, question = q - p, (mv["model"] + "|" + mv["source"]).to_numpy(), pd.factorize(mv["question"])[0]
     family, event = (mv.groupby([c, "copy"]).ngroup().to_numpy() for c in ("family", "question"))
@@ -89,25 +99,25 @@ def main() -> None:
     groups = {m: within_source_groups(x, src, ar.GROUPS) for m, x in measures.items()}
 
     cases = []  # label, and the chance that y = 1 for each move
-    for name, hi, lo in PATTERNS:
+    for name, hi, lo in patterns:
         for m, g in groups.items():
             large = g > ar.H_COMPARISONS[name]
             parts = [side & r for side in (large, ~large) for r in rows]
             lam = np.where(large, np.where(rows[0], *hi), np.where(rows[0], *lo))
             cases.append((f"{name} {hi} vs {lo}, {m}", true_chances(lam, parts, question, p, d)))
-    for lams in NO_DIFFERENCE:
+    for lams in equal_cases:
         parts = [part & r for g in groups.values() for part in (g <= 2, g == 3, g == 4) for r in rows]
         lam = np.where(rows[0], *lams)
-        cases.append((f"no difference, λ {lams[0]} and {lams[1]}", true_chances(lam, parts, question, p, d)))
+        cases.append((f"equal Brier shares, λ {lams[0]} and {lams[1]}", true_chances(lam, parts, question, p, d)))
 
     rng = np.random.default_rng(ar.CI_SEED)
-    shared, own = (rng.standard_normal((i.max() + 1, TESTS))[i] for i in (family, event))
+    shared, own = (rng.standard_normal((i.max() + 1, tests))[i] for i in (family, event))
     luck = stats.norm.cdf(np.sqrt(FAMILY_CORR) * shared + np.sqrt(1 - FAMILY_CORR) * own)
     pools = [np.flatnonzero(family == f) for f in range(family.max() + 1)]
     draws = [np.arange(len(p))]  # the simulated test itself, then its resamples
     draws += [np.concatenate([pools[j] for j in rng.integers(len(pools), size=len(pools))]) for _ in range(RESAMPLES)]
-    tail = 50 * (1 - ar.H_CONFIDENCE)
-    ahead = np.zeros((len(cases), len(measures), TESTS), dtype=bool)  # is a side clearly ahead for this measure?
+    tails = 50 * (1 - np.array(levels))
+    ahead = np.zeros((len(levels), len(cases), len(measures), tests), dtype=bool)
     for j, (m, x) in enumerate(measures.items()):
         counts = np.zeros((ar.GROUPS, len(draws), len(p)), dtype=np.float32)
         for b, i in enumerate(draws):
@@ -122,15 +132,17 @@ def main() -> None:
                         for (large, small), r in zip(sides, rows)
                     ]
                 )  # model, score, the test itself and its resamples, simulated test
-                low, high = np.percentile(gaps[:, :, 1:].mean(axis=0), [tail, 100 - tail], axis=1)
+                bounds = np.percentile(gaps[:, :, 1:].mean(axis=0), np.r_[tails, 100 - tails], axis=1)
+                low, high = np.split(bounds, 2)
                 for sign, end in ((1, low), (-1, high)):
-                    ahead[c, j] |= (sign * end > 0).all(axis=0) & (sign * gaps[:, :, 0] > 0).all(axis=(0, 1))
+                    ahead[:, c, j] |= (sign * end > 0).all(axis=1) & (sign * gaps[:, :, 0] > 0).all(axis=(0, 1))
 
-    print(f"{len(df) // 2} questions: percent of {TESTS} simulated tests in which H holds,")
-    print("and in which a side is clearly ahead for each measure")
-    print(f"{'true λ of the large vs the small side':<48}{'H':>7} |" + "".join(f"{m:>9}" for m in measures))
-    for (label, _), hits in zip(cases, ahead):
-        print(f"{label:<48}{100 * hits.any(axis=0).mean():7.1f} |" + "".join(f"{100 * h.mean():9.1f}" for h in hits))
+    for level, results in zip(levels, ahead):
+        print(f"{len(df) // 2} questions, {level * 100:g}% intervals: percent of {tests} simulated tests in which H holds,")
+        print("and in which a side is clearly ahead for each measure")
+        print(f"{'true λ of the large vs the small side':<48}{'H':>7} |" + "".join(f"{m:>9}" for m in measures))
+        for (label, _), hits in zip(cases, results):
+            print(f"{label:<48}{100 * hits.any(axis=0).mean():7.1f} |" + "".join(f"{100 * h.mean():9.1f}" for h in hits))
 
 
 if __name__ == "__main__":

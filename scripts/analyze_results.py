@@ -82,16 +82,51 @@ def sides(fn, cut, m, s, p, q, y, model):
     return np.array([[fn(p[r], q[r], y[r]) if r.any() else np.nan for r in pair] for pair in rows])
 
 
-def gap(fn, cut):
+def gap(fn, cut, n_models):
     """Bootstrap statistic: the first side minus the second, averaged over the models."""
-    return lambda *cols: np.mean(sides(fn, cut, *cols) @ [1, -1])
+    def stat(*cols):
+        by_model = sides(fn, cut, *cols)
+        # A resample can miss all of a model's moves. It cannot estimate the joint gap.
+        return np.mean(by_model @ [1, -1]) if len(by_model) == n_models else np.nan
+
+    return stat
 
 
 def read_runs(csvs):
-    """The rows of each model's results CSV, with the file name (without .csv) as the model's name."""
+    """Check paired runs before filtering moves. Keep each CSV's original row order."""
     if len({f.stem for f in csvs}) < len(csvs):
         sys.exit("Two CSVs share a file name, but the name tells the models apart. Give each model its own file name.")
-    return pd.concat([pd.read_csv(f).assign(model=f.stem) for f in csvs], ignore_index=True)
+    runs = [pd.read_csv(f, dtype={"id": str}).assign(model=f.stem) for f in csvs]
+    if len(runs) > 1:
+        keys = ["id", "source", "freeze_datetime"]
+        values = ["outcome", "resolution_date"]
+        reference = None
+        for run, path in zip(runs, csvs):
+            if missing := set(keys + values).difference(run.columns):
+                sys.exit(f"{path} is missing columns needed to pair runs: {', '.join(sorted(missing))}.")
+            if run.empty or run[keys + values].isna().any().any():
+                sys.exit(f"{path} has no questions or is missing a question key, outcome or resolution date.")
+            paired = run.set_index(keys)[values].sort_index()
+            if not paired.index.is_unique:
+                sys.exit(f"{path} has duplicate question keys (id, source, freeze_datetime).")
+            if reference is None:
+                reference = paired
+                continue
+            if not paired.index.equals(reference.index):
+                sys.exit(f"{path} and {csvs[0]} have different questions (id, source, freeze_datetime).")
+            for column in values:
+                if (paired[column] != reference[column]).any():
+                    sys.exit(f"{path} and {csvs[0]} disagree on {column} for the same question.")
+    return pd.concat(runs, ignore_index=True)
+
+
+def moved_mask(df):
+    """Each model must still contribute after any question exclusions."""
+    moved = (df["p_he"] != df["p_h"]).to_numpy()
+    for model in df["model"].unique():
+        if not moved[df["model"].to_numpy() == model].any():
+            sys.exit(f"Cannot evaluate H because {model} has no moved forecasts.")
+    return moved
 
 
 def families(df):
@@ -119,13 +154,13 @@ def check_h(mv, ci_kwargs, across_sources=False):
                     "large": large,
                     "small": small,
                     "gap": large - small,
-                    "gap_ci": list(bootstrap_ci(cols, gap(fn, cut), **h_ci)),
+                    "gap_ci": list(bootstrap_ci(cols, gap(fn, cut, len(models)), **h_ci)),
                     "gap_by_model": list(by_model @ [1, -1]),
                 }
                 if len(models) > 1:  # a check that does not decide H: both models' moves pooled, as if from one model
                     pooled = [*cols[:-1], np.zeros(len(p))]
                     large, small = sides(fn, cut, *pooled)[0]
-                    ci = list(bootstrap_ci(pooled, gap(fn, cut), **h_ci))
+                    ci = list(bootstrap_ci(pooled, gap(fn, cut, 1), **h_ci))
                     scores[score]["pooled"] = {"large": large, "small": small, "gap": large - small, "gap_ci": ci}
             # A side is clearly ahead if, for both scores, the whole interval and each model's own gap favor it.
             signs = {np.sign(v) for s in scores.values() for v in (*s["gap_ci"], *s["gap_by_model"])}
@@ -135,7 +170,7 @@ def check_h(mv, ci_kwargs, across_sources=False):
         if len(models) == 1:  # the gaps in λ̂ and c*, which H compared until 2026-12-28 for one model at a time
             for score, fn in (("brier", lambda_hat), ("log_loss", c_star)):
                 hi, lo = sides(fn, 2, *cols)[0]
-                ci = bootstrap_ci(cols, gap(fn, 2), **ci_kwargs)
+                ci = bootstrap_ci(cols, gap(fn, 2, 1), **ci_kwargs)
                 result[m_name][score] = {"top_half": hi, "low_half": lo, "gap": hi - lo, "gap_ci": list(ci)}
     return result
 
@@ -182,7 +217,7 @@ def one_model(df, moved, ci_kwargs, train_only_csvs):
             correlations[out_name][m_name] = cell
 
     # SQ2 (warrant) and SQ3 (decision) use only the questions whose forecast moved.
-    train_only = {(str(r.id), r.source) for f in train_only_csvs for r in pd.read_csv(f).itertuples()}
+    train_only = {(r.id, r.source) for f in train_only_csvs for r in pd.read_csv(f, dtype={"id": str}).itertuples()}
     mv = df[moved]
     p, q, y, src = (mv[c].to_numpy() for c in ("p_h", "p_he", "outcome", "source"))
     testable = np.array([(str(i), s) not in train_only for i, s in zip(mv["id"], src)])
@@ -322,7 +357,7 @@ def main() -> None:
         df = df[~dropped].reset_index(drop=True)
         if df.empty:
             sys.exit(f"--drop-maybe-settled left out all {len(dropped)} questions, so there is nothing to analyze.")
-    moved = (df["p_he"] != df["p_h"]).to_numpy()
+    moved = moved_mask(df)
     clusters = families(df)
     ci_kwargs = {"confidence": CI_CONFIDENCE, "n_resamples": CI_RESAMPLES, "seed": CI_SEED, "clusters": clusters}
     only_h = len(args.csv) > 1 or args.rank_across_sources
