@@ -149,9 +149,9 @@ ahead for any measure. Unlike on the pilot, the small side leads in 20 of the
 24 gaps, so its moves were usually closer to the right size. But a run this
 small would miss most real differences
 ([power](DETAILS.md#power-and-test-size)). Again no side is clearly ahead
-without the 74 questions whose answer may have been public at the freeze, or
-with both models' moves pooled instead of averaged
-([DETAILS.md](DETAILS.md#exploration-results)).
+without the 74 questions whose answer may have been public at the freeze, with
+both models' moves pooled instead of averaged, or with moves ranked across all
+sources instead of within each ([DETAILS.md](DETAILS.md#exploration-results)).
 
 - **SQ1:** the size measures' Pearson is near 0 (−0.12 to +0.21, except
   +0.71 for Haiku's KL under log loss, which one question carries), and

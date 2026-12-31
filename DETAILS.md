@@ -733,6 +733,35 @@ No side is clearly ahead here either, because every interval includes 0. The
 small side leads in 21 of the 24 gaps, and 23 of the 24 point the same way as
 the averaged gaps.
 
+### H with moves ranked across all sources
+
+H ranks moves within each source, so that both sides hold nearly the same mix
+of sources. Ranked across all sources, a measure could look good just for
+picking out certain sources, because the sources differ in how far the models
+moved and in how well. Haiku's average move was 4 points for yfinance questions
+and 27 for polymarket questions, and its λ̂ was −0.62 and +0.84 there. So 73%
+of its polymarket moves, but only 13% of its yfinance moves, would land in the
+top half of Δ².
+
+This check ranks each model's moves across all sources anyway. It was added on
+2026-12-31, after the results above were known. The option
+`--rank-across-sources` of `analyze_results.py` runs only this check, and its
+three files end in `_rank_across_sources_summary.json`. Cells are as in the
+tables above, for all 297 questions.
+
+| measure | top quarter, Brier | top quarter, log loss | top half, Brier | top half, log loss |
+| --- | --- | --- | --- | --- |
+| Δ² | 53 vs 99, −46 [−99, +62] | 65 vs 86, −21 [−98, +74] | 64 vs 27, +37 [−81, +77] | 69 vs 41, +27 [−87, +89] |
+| KL | 51 vs 98, −48 [−99, +50] | 57 vs 98, −41 [−99, +53] | 66 vs 94, −29 [−90, +89] | 72 vs 91, −20 [−93, +93] |
+| UR_B | 84 vs 48, +37 [−91, +97] | 33 vs 84, −50 [−99, +75] | 80 vs 44, +36 [−91, +99] | 31 vs 88, −57 [−99, +84] |
+| UR_L | 80 vs 51, +29 [−92, +95] | 30 vs 85, −55 [−99, +74] | 80 vs 44, +36 [−91, +99] | 31 vs 88, −57 [−99, +83] |
+| \|Z\| | 71 vs 46, +25 [−96, +94] | 75 vs 42, +33 [−95, +97] | 62 vs 37, +25 [−90, +85] | 64 vs 44, +20 [−85, +90] |
+| \|KO\| | 41 vs 94, −53 [−99, +52] | 50 vs 95, −46 [−99, +57] | 64 vs 85, −21 [−95, +87] | 68 vs 88, −20 [−96, +90] |
+
+No side is clearly ahead here either, because every interval includes 0. The
+small side leads in 14 of the 24 gaps, compared with 20 when moves are ranked
+within each source.
+
 ### All moves pooled, and the top halves
 
 λ̂ and c\* over every moved forecast (`all_moved` in the summary JSON), and
@@ -1019,3 +1048,19 @@ more than the top 2.5%, so the interval's top end (+50.67) is one of them.
 | UR_L | +0.20 [−0.44, +0.79] | −0.43 [−0.90, +0.54] | −0.31 [−1.05, +0.60] | −0.49 [−1.05, +0.46] |
 | \|Z\| | −0.36 [−1.30, +0.85] | −0.07 [−0.97, +1.00] | −0.45 [−1.69, +0.55] | −0.39 [−1.36, +0.43] |
 | \|KO\| | +0.12 [−1.27, +0.90] | +0.25 [−1.31, +0.98] | −1.18 [−2.21, +0.07] | −1.41 [−2.78, +0.20] |
+
+**Exploration with moves ranked across all sources** (see
+[the same check for H](#h-with-moves-ranked-across-all-sources))
+
+| measure | Haiku λ̂ gap | Haiku c\* gap | Opus λ̂ gap | Opus c\* gap |
+| --- | --- | --- | --- | --- |
+| Δ² | +0.46 [−1.08, +1.63] | +0.46 [−0.65, +1.14] | −2.45 [−4.49, −0.48] | −1.06 [−2.43, +0.65] |
+| KL | −0.16 [−1.24, +1.49] | −0.15 [−1.07, +1.28] | −0.32 [−4.50, +0.92] | −0.08 [−3.31, +1.28] |
+| UR_B | +0.17 [−0.39, +0.75] | −0.39 [−0.81, +0.47] | +0.01 [−0.68, +0.70] | −0.17 [−0.72, +0.70] |
+| UR_L | +0.17 [−0.39, +0.74] | −0.39 [−0.81, +0.47] | +0.01 [−0.68, +0.70] | −0.17 [−0.72, +0.69] |
+| \|Z\| | +0.34 [−0.90, +1.78] | +0.53 [−0.47, +2.30] | −1.40 [−4.01, +0.47] | −0.87 [−2.00, +0.38] |
+| \|KO\| | −0.09 [−1.50, +1.30] | −0.09 [−1.49, +1.29] | −0.71 [−2.32, +0.81] | −0.93 [−2.61, +0.79] |
+
+The low half is ahead in 16 of these 24 gaps, compared with 20 when moves are
+ranked within each source. No interval lies above 0, so the first form passes
+for no measure here either.

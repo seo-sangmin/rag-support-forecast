@@ -93,11 +93,12 @@ def families(df):
     return pd.factorize(df["source"] + "|" + df["resolution_date"].astype(str).where(dataset, df["id"].astype(str)))[0]
 
 
-def check_h(mv, ci_kwargs):
-    """H on the moved rows of one or more models, with groups built within each model and source."""
+def check_h(mv, ci_kwargs, across_sources=False):
+    """H on the moved rows of one or more models, with groups built within each model and (by default) source."""
     p, q, y = (mv[c].to_numpy() for c in ("p_h", "p_he", "outcome"))
     model, models = pd.factorize(mv["model"])
-    codes = pd.factorize(mv["model"] + "|" + mv["source"])[0]  # bootstrap_ci takes numbers, so these go in as codes
+    # bootstrap_ci takes numbers, so these go in as codes
+    codes = pd.factorize(mv["model"] if across_sources else mv["model"] + "|" + mv["source"])[0]
     result = {"runs": list(models), "share_gap_ci_confidence": H_CONFIDENCE, "holds": False}
     h_ci = {**ci_kwargs, "confidence": H_CONFIDENCE}
     for m_name, m in shift_measures(p, q, LOG_LOSS_EPS).items():
@@ -300,6 +301,12 @@ def main() -> None:
         help=f"Leave out every ACLED question and market questions priced at most {EXTREME_CROWD} or at least "
         f"{1 - EXTREME_CROWD} at the freeze. The default output becomes <csv>_drop_maybe_settled_summary.json.",
     )
+    parser.add_argument(
+        "--rank-across-sources",
+        action="store_true",
+        help="Test only H, with each model's moves ranked across all sources instead of within each source. "
+        "The default output becomes <csv>_rank_across_sources_summary.json.",
+    )
     args = parser.parse_args()
 
     df = pd.concat([pd.read_csv(f).assign(model=f.stem) for f in args.csv], ignore_index=True)
@@ -311,20 +318,21 @@ def main() -> None:
     moved = (df["p_he"] != df["p_h"]).to_numpy()
     clusters = families(df)
     ci_kwargs = {"confidence": CI_CONFIDENCE, "n_resamples": CI_RESAMPLES, "seed": CI_SEED, "clusters": clusters}
+    only_h = len(args.csv) > 1 or args.rank_across_sources
     summary = {
         "n": len(df),
         "drop_maybe_settled": {"cutoff": EXTREME_CROWD, "n_dropped": int(dropped.sum())} if args.drop_maybe_settled else None,
-        **(one_model(df, moved, ci_kwargs, args.train_only) if len(args.csv) == 1 else {}),
+        **({} if only_h else one_model(df, moved, ci_kwargs, args.train_only)),
         "n_moved": int(moved.sum()),
         "log_loss_clip_eps": LOG_LOSS_EPS,
         "c_star_cap": C_STAR_CAP,
-        "hypothesis": check_h(df[moved], {**ci_kwargs, "clusters": clusters[moved]}),
+        "hypothesis": check_h(df[moved], {**ci_kwargs, "clusters": clusters[moved]}, args.rank_across_sources),
         "ci_method": {
             "method": "percentile bootstrap resampling families with replacement; groups and "
             "leave-one-source-out recomputed per resample",
             "family": "dataset questions sharing a source and resolution date; each other question alone",
             "dataset_sources": list(DATASET_SOURCES),
-            "groups_per_source": GROUPS,
+            "groups_across_sources" if args.rank_across_sources else "groups_per_source": GROUPS,
             "confidence": CI_CONFIDENCE,
             "n_resamples": CI_RESAMPLES,
             "seed": CI_SEED,
@@ -332,6 +340,7 @@ def main() -> None:
     }
 
     tag = ("_both_models" if len(args.csv) > 1 else "") + ("_drop_maybe_settled" if args.drop_maybe_settled else "")
+    tag += "_rank_across_sources" if args.rank_across_sources else ""
     out = args.out or args.csv[0].with_name(args.csv[0].stem + tag + "_summary.json")
     out.write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
