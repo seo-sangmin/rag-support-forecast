@@ -97,11 +97,23 @@ def best_log_scale(p, q, y, eps: float = 1e-6, cap: float = 50.0) -> tuple[float
     return c, loss(0.0) - loss(c)
 
 
+def brier_share(p, q, y) -> float:
+    """Brier gain of q over p / the gain at scale lambda_hat, or 0 if q does not beat p."""
+    lam = lambda_hat(p, q, y)
+    return (2 * lam - 1) / lam**2 if lam > 0.5 else 0.0
+
+
+def log_share(p, q, y, eps: float = 1e-6, cap: float = 50.0) -> float:
+    """Log loss gain of q over p / the gain at scale c*, or 0 if q does not beat p."""
+    gain = float(np.mean(log_loss(p, y, eps) - log_loss(q, y, eps)))
+    return gain / best_log_scale(p, q, y, eps, cap)[1] if gain > 0 else 0.0
+
+
 def within_source_groups(measure, source, k: int = 4) -> np.ndarray:
     """Group 1..k per row: rank by measure within the row's own source, cut each source into k parts.
 
-    Pooling group g across sources gives every group the same source mix. Tied
-    measure values share a group.
+    Ranking within each source helps balance the source mix across groups.
+    Tied measure values share a group.
     """
     measure, source = np.asarray(measure, dtype=float), np.asarray(source)
     groups = np.empty(len(measure), dtype=int)

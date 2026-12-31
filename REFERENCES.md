@@ -78,8 +78,8 @@ keys (step 6).
 - Augenblick, N., Lazarus, E., & Thaler, M. (2025). Overinference from weak
   signals and underinference from strong signals. *Quarterly Journal of
   Economics*, 140(1), 335–401. <https://doi.org/10.1093/qje/qjae032>. People
-  overinfer from weak signals and underinfer from strong ones. H's Δ² gap
-  asks the same of an LLM's small and large moves (Method step 9).
+  overinfer from weak signals and underinfer from strong ones. SQ2's λ̂ for
+  each Δ² group asks the same of an LLM's small and large moves (Method step 8).
 
 ## Statistics and study design
 
@@ -110,17 +110,17 @@ keys (step 6).
   consideration of disjunction, conjunction, and individual testing.
   *Synthese*, 199(3–4), 10969–11000.
   <https://doi.org/10.1007/s11229-021-03276-4>. Alpha needs adjusting only
-  when any one passing test would support the claim (disjunction testing).
-  It does not when every test must pass (conjunction testing), as H's two
-  gaps must, or when each test answers its own question (individual
-  testing), as each of the six measures does. See
+  when any one passing test would support the claim (disjunction testing),
+  as any of H's 12 comparisons would. H adjusts for that with 98.5% intervals
+  instead of 95%. It does not when every test must pass (conjunction
+  testing), as both scores and both models must within a comparison. See
   [What H tests](DETAILS.md#what-h-tests) and
   [Testing six measures](DETAILS.md#testing-six-measures) in DETAILS.md.
 - Lakens, D. (2022). Sample size justification. *Collabra: Psychology*,
   8(1), 33267. <https://doi.org/10.1525/collabra.33267>. Ways to justify a
   sample size, such as a power analysis for the smallest effect that
-  matters. Behind the gap that matters (1.0) and the test dates table in
-  [DETAILS.md](DETAILS.md#power-and-test-dates).
+  matters. Behind the case that matters and the power tables in
+  [DETAILS.md](DETAILS.md#power-and-test-size).
 - Nosek, B. A., Ebersole, C. R., DeHaven, A. C., & Mellor, D. T. (2018). The
   preregistration revolution. *Proceedings of the National Academy of
   Sciences*, 115(11), 2600–2606. <https://doi.org/10.1073/pnas.1708274114>.
