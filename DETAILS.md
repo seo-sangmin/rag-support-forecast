@@ -48,11 +48,17 @@ c\* (log loss). For Brier, λ̂ alone decides the share:
 
 | λ̂ | how large the moves were | share |
 | --- | --- | --- |
-| ½ or less | at least twice the right size, or the wrong way | 0% |
+| 0 or less | should not have been made, or went the wrong way | 0% |
+| ⅕ | five times the right size | 0% |
+| ½ | twice the right size | 0% |
 | ⅔ | one and a half times the right size | 75% |
 | 1 | the right size | 100% |
 | 2 | half the right size | 75% |
 | 5 | a fifth of the right size | 36% |
+
+λ̂ is the right size divided by the actual size. At ½, moves end as far past
+the right place as they began before it, so they bring no improvement, and
+below ½ they make the forecasts worse.
 
 **When a side is clearly ahead.** A model's gap is its large side's share minus
 its small side's, so it favors the large side when it is above 0 and the small
