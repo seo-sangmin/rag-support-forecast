@@ -87,6 +87,13 @@ def gap(fn, cut):
     return lambda *cols: np.mean(sides(fn, cut, *cols) @ [1, -1])
 
 
+def read_runs(csvs):
+    """The rows of each model's results CSV, with the file name (without .csv) as the model's name."""
+    if len({f.stem for f in csvs}) < len(csvs):
+        sys.exit("Two CSVs share a file name, but the name tells the models apart. Give each model its own file name.")
+    return pd.concat([pd.read_csv(f).assign(model=f.stem) for f in csvs], ignore_index=True)
+
+
 def families(df):
     """Family code per row, the same for every model's row of a question."""
     dataset = df["source"].isin(DATASET_SOURCES)
@@ -309,7 +316,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    df = pd.concat([pd.read_csv(f).assign(model=f.stem) for f in args.csv], ignore_index=True)
+    df = read_runs(args.csv)
     if args.drop_maybe_settled:
         dropped = maybe_settled(df)
         df = df[~dropped].reset_index(drop=True)

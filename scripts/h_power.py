@@ -76,7 +76,7 @@ def main() -> None:
         help="Copies of the runs' market questions and of their dataset questions in a simulated test.",
     )
     args = parser.parse_args()
-    df = pd.concat([pd.read_csv(f).assign(model=f.stem) for f in args.csv], ignore_index=True)
+    df = ar.read_runs(args.csv)
     df = df.assign(family=ar.families(df), question=df.groupby(["source", "freeze_datetime", "id"]).ngroup())
     df = df.loc[df.index.repeat(np.where(df["source"].isin(ar.DATASET_SOURCES), args.copies[1], args.copies[0]))]
     df = df.assign(copy=df.groupby(level=0).cumcount())
